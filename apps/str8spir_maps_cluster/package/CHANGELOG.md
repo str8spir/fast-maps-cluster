@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.7.3
+
 A **Cluster map view** section: **Zoom** (100-400 %), **Pan left / right**
 and **Pan up / down** sliders that move the cluster map at once, **Reset zoom
 and pan**, and **Resolution**: Sharp 1088x480 (Robert's), Balanced 988x436 or

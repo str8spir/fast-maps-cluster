@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.16.8
+
 fast-maps-cluster: the cluster map can be zoomed (100-400 %) and panned
 while it shows, with no restart and no extra upload: a `cluster_view`
 control command sets the map layer's scale and pivot, which the cluster

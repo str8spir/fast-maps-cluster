@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "str8spir_maps_cluster",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "tree": "package",
   "modules": [
     "src/str8spir_maps_cluster.js",

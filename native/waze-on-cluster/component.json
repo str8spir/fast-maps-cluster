@@ -1,7 +1,7 @@
 {
   "id": "waze-on-cluster",
   "kind": "tool",
-  "version": "0.16.7",
+  "version": "0.16.8",
   "license": "GPL-3.0-or-later",
   "title": "Maps on cluster (fast)",
   "description": "Runs the cluster map in the background, with faster defaults (888x392, packed updates). Robert Nisipeanu's waze-on-cluster, modified. Installed with Maps on cluster (fast).",
