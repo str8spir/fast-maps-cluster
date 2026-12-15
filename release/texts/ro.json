@@ -1,0 +1,10 @@
+{
+  "waze-on-cluster": {
+    "title": "Hărți pe bord (fast)",
+    "description": "Rulează în fundal harta de pe bord. Se instalează odată cu aplicația Hărți pe bord, din care îl controlați."
+  },
+  "str8spir_maps_cluster": {
+    "title": "Hărți pe bord (fast)",
+    "description": "Afișează harta CarPlay sau Android Auto pe bord și, dacă alegeți, pe HUD. Pe mașinile compatibile pornește singură după instalare și repornirea unității."
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "waze-on-cluster": {
+    "title": "Karten im Kombiinstrument (fast)",
+    "description": "Betreibt die Karte im Kombiinstrument im Hintergrund. Wird mit der App Karten im Kombiinstrument installiert, über die Sie es steuern."
+  },
+  "str8spir_maps_cluster": {
+    "title": "Karten im Kombiinstrument (fast)",
+    "description": "Zeigt die CarPlay- oder Android-Auto-Karte im Kombiinstrument und auf Wunsch im HUD. Bei unterstützten Fahrzeugen schaltet sie sich nach der Installation und einem Neustart der Headunit von selbst ein."
+  }
+}

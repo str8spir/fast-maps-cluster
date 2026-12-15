@@ -1,0 +1,10 @@
+{
+  "waze-on-cluster": {
+    "title": "Haritalar göstergede (fast)",
+    "description": "Gösterge haritasını arka planda çalıştırır. Haritalar göstergede uygulamasıyla birlikte kurulur ve o uygulamadan kontrol edilir."
+  },
+  "str8spir_maps_cluster": {
+    "title": "Haritalar göstergede (fast)",
+    "description": "CarPlay veya Android Auto haritasını göstergede, isterseniz HUD'da da gösterir. Desteklenen araçlarda kurulumdan ve ana ünitenin yeniden başlatılmasından sonra kendiliğinden açılır."
+  }
+}

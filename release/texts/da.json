@@ -1,0 +1,10 @@
+{
+  "waze-on-cluster": {
+    "title": "Kort i instrumentpanelet (fast)",
+    "description": "Kører kortet i instrumentpanelet i baggrunden. Det installeres sammen med appen Kort i instrumentpanelet, som du styrer det fra."
+  },
+  "str8spir_maps_cluster": {
+    "title": "Kort i instrumentpanelet (fast)",
+    "description": "Viser CarPlay- eller Android Auto-kortet i instrumentpanelet og, hvis du vælger det, på HUD. På understøttede biler slår det sig selv til, når du har installeret det og genstartet hovedenheden."
+  }
+}

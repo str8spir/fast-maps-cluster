@@ -1,0 +1,10 @@
+{
+  "waze-on-cluster": {
+    "title": "Mapy na přístrojovém štítu (fast)",
+    "description": "Na pozadí spouští mapu na přístrojovém štítu. Instaluje se s aplikací Mapy na přístrojovém štítu, ve které ho ovládáte."
+  },
+  "str8spir_maps_cluster": {
+    "title": "Mapy na přístrojovém štítu (fast)",
+    "description": "Zobrazí mapu CarPlay nebo Android Auto na přístrojovém štítu a podle volby i na HUD. U podporovaných vozů se zapne sám po instalaci a restartu hlavní jednotky."
+  }
+}

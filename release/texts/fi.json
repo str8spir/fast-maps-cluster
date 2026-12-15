@@ -1,0 +1,10 @@
+{
+  "waze-on-cluster": {
+    "title": "Kartat mittaristossa (fast)",
+    "description": "Ajaa mittariston karttaa taustalla. Asentuu Kartat mittaristossa -sovelluksen mukana, ja sitä ohjataan sovelluksesta."
+  },
+  "str8spir_maps_cluster": {
+    "title": "Kartat mittaristossa (fast)",
+    "description": "Näyttää CarPlayn tai Android Auton kartan mittaristossa ja halutessasi HUD-näytössä. Tuetuissa autoissa se kytkeytyy päälle itsestään asennuksen ja pääyksikön uudelleenkäynnistyksen jälkeen."
+  }
+}

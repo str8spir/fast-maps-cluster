@@ -1,0 +1,10 @@
+{
+  "waze-on-cluster": {
+    "title": "Mapas no quadrante (fast)",
+    "description": "Executa em segundo plano o mapa no quadrante. É instalado com a app Mapas no quadrante, a partir da qual o controla."
+  },
+  "str8spir_maps_cluster": {
+    "title": "Mapas no quadrante (fast)",
+    "description": "Mostra o mapa do CarPlay ou do Android Auto no quadrante e, se quiser, no HUD. Em carros compatíveis, liga-se sozinho depois de o instalar e reiniciar a unidade principal."
+  }
+}

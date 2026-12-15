@@ -1,0 +1,10 @@
+{
+  "waze-on-cluster": {
+    "title": "Zemljevidi na armaturi (fast)",
+    "description": "V ozadju poganja zemljevid na armaturi. Namesti se skupaj z aplikacijo Zemljevidi na armaturi, v kateri ga upravljate."
+  },
+  "str8spir_maps_cluster": {
+    "title": "Zemljevidi na armaturi (fast)",
+    "description": "Prikaže zemljevid CarPlay ali Android Auto na armaturi in po želji na HUD. Na podprtih avtomobilih se vklopi sam po namestitvi in ponovnem zagonu enote."
+  }
+}

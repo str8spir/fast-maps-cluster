@@ -1,0 +1,10 @@
+{
+  "waze-on-cluster": {
+    "title": "Mappe sul quadro (fast)",
+    "description": "Esegue in background la mappa sul quadro. Si installa con l'app Mappe sul quadro, da cui lo controlli."
+  },
+  "str8spir_maps_cluster": {
+    "title": "Mappe sul quadro (fast)",
+    "description": "Mostra la mappa di CarPlay o Android Auto sul quadro strumenti e, se vuoi, sull'HUD. Sulle auto supportate si attiva da sola dopo l'installazione e il riavvio del sistema."
+  }
+}

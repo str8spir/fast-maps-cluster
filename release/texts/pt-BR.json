@@ -1,0 +1,10 @@
+{
+  "waze-on-cluster": {
+    "title": "Mapas no painel (fast)",
+    "description": "Executa em segundo plano o mapa no painel. É instalado com o app Mapas no painel, de onde você o controla."
+  },
+  "str8spir_maps_cluster": {
+    "title": "Mapas no painel (fast)",
+    "description": "Mostra o mapa do CarPlay ou do Android Auto no painel de instrumentos e, se você quiser, no HUD. Em carros compatíveis, liga sozinho depois de instalar e reiniciar a unidade principal."
+  }
+}

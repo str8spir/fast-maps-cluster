@@ -1,0 +1,10 @@
+{
+  "waze-on-cluster": {
+    "title": "Térkép a műszerfalon (fast)",
+    "description": "A háttérben futtatja a műszerfal térképét. A Térkép a műszerfalon alkalmazással együtt települ, abból vezérelhető."
+  },
+  "str8spir_maps_cluster": {
+    "title": "Térkép a műszerfalon (fast)",
+    "description": "Megjeleníti a CarPlay vagy Android Auto térképet a műszerfalon, és ha kéri, a HUD-on is. Támogatott autókon a telepítés és a fejegység újraindítása után magától bekapcsol."
+  }
+}

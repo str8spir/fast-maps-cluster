@@ -1,0 +1,10 @@
+{
+  "waze-on-cluster": {
+    "title": "Mapy na prístrojovke (fast)",
+    "description": "Na pozadí spúšťa mapu na prístrojovke. Inštaluje sa s aplikáciou Mapy na prístrojovke, v ktorej ho ovládate."
+  },
+  "str8spir_maps_cluster": {
+    "title": "Mapy na prístrojovke (fast)",
+    "description": "Zobrazí mapu CarPlay alebo Android Auto na prístrojovom paneli a podľa voľby aj na HUD. Na podporovaných autách sa zapne sám po inštalácii a reštarte jednotky."
+  }
+}
