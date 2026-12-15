@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.16.7
+
 fast-maps-cluster: a modified copy of Robert Nisipeanu's waze-on-cluster
 0.16.7 (robertnisipeanu/idrive-apps, upstream commit 4709af7). The map is
 sent at 888x392 (`tex_size`), which the cluster stretches over the 1088x480
@@ -9,8 +11,6 @@ map area, and every update goes as packed 4x4 blocks (`always_packed = 1`):
 about a fifth of the bytes of an exact 1088x480 frame, so a panning map can
 reach about 30 frames a second instead of about 7 within the 5,500 KB/s
 upload budget. Text is slightly softer. Not yet tested on a car.
-
-## 0.16.7
 
 While BMW's navigation guides a route of its own, the map is off on the
 cluster and the HUD, so they show BMW's map and route; it comes back once
