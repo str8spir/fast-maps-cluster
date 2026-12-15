@@ -1377,6 +1377,50 @@ static void renderer_fresh_changed()
     }
 }
 
+/* fast-maps-cluster: the cluster map zoomed and panned at once: a set of the
+ * layer's sx, sy and pivot, no new layer; 100 % puts it back unscaled. */
+static void cluster_view()
+{
+    OldRenderer r;
+    r.targets = "map:1088x480,panel:1920x720,hud:800x480";
+    FeedConfig fc;
+    fc.socket = r.path;
+    fc.target = "map";
+    MapFeed feed(fc);
+    feed.set_stream(true, false, Picture::Shown);
+    int64_t now = 100000;
+    auto run = [&] {
+        for (int i = 0; i < 400; i++) {
+            now += 5;
+            r.poll();
+            feed.poll(now);
+            r.poll();
+        }
+    };
+    run();
+    auto layers = [&] {
+        return std::count_if(r.ops.begin(), r.ops.end(), [](const std::string &o) {
+            return o.find("\"layer\"") != std::string::npos && o.find("\"kind\"") != std::string::npos;
+        });
+    };
+    const auto made = layers();
+    feed.set_cluster_view(200, 25, 75);
+    run();
+    const std::string &last = r.ops.empty() ? std::string() : r.ops.back();
+    cr::Json j;
+    const bool parsed = cr::parse_json(last, &j);
+    ok("cluster view: zoom 200 % pan 25,75 sent as a set of sx/sy 2 about 272,360",
+       parsed && j["op"] == "set" && std::strtod(j["sx"].c_str(), nullptr) == 2 &&
+           std::strtod(j["sy"].c_str(), nullptr) == 2 && std::strtod(j["px"].c_str(), nullptr) == 272 &&
+           std::strtod(j["py"].c_str(), nullptr) == 360);
+    ok("cluster view: no new layer for it", made >= 1 && layers() == made);
+    feed.set_cluster_view(100, 50, 50);
+    run();
+    cr::Json k;
+    ok("cluster view: 100 % unscaled again", !r.ops.empty() && cr::parse_json(r.ops.back(), &k) && k["op"] == "set" &&
+                                                std::strtod(k["sx"].c_str(), nullptr) == 1);
+}
+
 /* cluster-render's HUD found to be the F Series one: the HUD feed's
  * connection closed, its next hello with hud:480x240 instead of 800x480:
  * the layer made again inside 480x240; a hello with the same size again
@@ -1783,6 +1827,7 @@ int main()
     renderer_changed();
     renderer_fresh_changed();
     renderer_hud_resized();
+    cluster_view();
     unseen_map();
     turn_card();
     Rig r;

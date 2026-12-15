@@ -76,6 +76,11 @@ public:
     /* The HUD map kept shown over the stock HMI's pop-ups or not, kept for a
      * HUD feed made later. */
     void set_hud_keep_shown(bool keep);
+    /* fast-maps-cluster: the cluster map's zoom and pan (MapFeed::set_cluster_view). */
+    void set_cluster_view(unsigned zoom_pct, unsigned pan_x, unsigned pan_y);
+    unsigned cluster_zoom_pct() const { return base_.cluster_zoom_pct; }
+    unsigned cluster_pan_x() const { return base_.cluster_pan_x; }
+    unsigned cluster_pan_y() const { return base_.cluster_pan_y; }
     int hud_offset_x() const { return base_.hud_offset_x; }
     int hud_offset_y() const { return base_.hud_offset_y; }
     /* The cluster map layer's guide_hold. */

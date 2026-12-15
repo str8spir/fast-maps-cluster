@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+A **Cluster map view** section: **Zoom** (100-400 %), **Pan left / right**
+and **Pan up / down** sliders that move the cluster map at once, **Reset zoom
+and pan**, and **Resolution**: Sharp 1088x480 (Robert's), Balanced 988x436 or
+Smooth 888x392, which takes effect after the head unit restarts. The new
+rows are in English only for now. Needs the waze-on-cluster released with it.
+Not yet tested on a car.
+
 ## 0.7.2
 
 fast-maps-cluster: Robert Nisipeanu's Maps on cluster 0.7.2, renamed

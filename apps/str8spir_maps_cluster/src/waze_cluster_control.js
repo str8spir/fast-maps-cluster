@@ -90,6 +90,8 @@
  */
 'use strict';
 
+/* fast-maps-cluster: the cluster map view's sliders */
+const VIEW_ZOOM_STEP = 25, VIEW_ZOOM_STEPS = 12, VIEW_PAN_STEP = 10, VIEW_PAN_STEPS = 10;
 const EventEmitter = require('events');
 const fs = require('fs');
 const net = require('net');
@@ -426,6 +428,12 @@ class WazeClusterControl extends EventEmitter {
             this._clearAskedHud();
             this.emit('change');
         };
+        /* fast-maps-cluster: the cluster map's zoom, pan and resolution as
+         * patchd holds them (view-get), and the resolution the render
+         * started with (the first answer after the app starts) */
+        this.view = null;
+        this._resAtStart = null;
+        this.patch.on('connect', () => this.patch.send({ cmd: 'view-get' }));
         this.render.on('connect', reset);
         this.render.on('close', reset);
         this.patch.on('connect', () => { this._forget(); this.emit('change'); });
@@ -727,6 +735,93 @@ class WazeClusterControl extends EventEmitter {
     _clearAskedHud() {
         clearTimeout(this._askedHudTimer);
         this._askedHud = null;
+    }
+
+    /* ---- fast-maps-cluster: the cluster map's zoom, pan and resolution ---- */
+    /* Null until patchd has said. */
+    viewKnown() {
+        return !!this.view;
+    }
+    zoomPct() {
+        return this.view ? this.view.cluster_zoom_pct : null;
+    }
+    panX() {
+        return this.view ? this.view.cluster_pan_x : null;
+    }
+    panY() {
+        return this.view ? this.view.cluster_pan_y : null;
+    }
+    /* The slider positions: zoom 100-400 % in VIEW_ZOOM_STEP % steps, pan
+     * 0-100 % in VIEW_PAN_STEP % steps. */
+    zoomStep() {
+        return this.view ? Math.round((this.view.cluster_zoom_pct - 100) / VIEW_ZOOM_STEP) : null;
+    }
+    panXStep() {
+        return this.view ? Math.round(this.view.cluster_pan_x / VIEW_PAN_STEP) : null;
+    }
+    panYStep() {
+        return this.view ? Math.round(this.view.cluster_pan_y / VIEW_PAN_STEP) : null;
+    }
+    zoomText() {
+        return this.view ? `Zoom: ${this.view.cluster_zoom_pct} %` : 'Zoom: —';
+    }
+    panXText() {
+        const v = this.panX();
+        return v == null ? 'Pan left / right: —' : `Pan left / right: ${v === 50 ? 'centre' : v < 50 ? `${50 - v} % left` : `${v - 50} % right`}`;
+    }
+    panYText() {
+        const v = this.panY();
+        return v == null ? 'Pan up / down: —' : `Pan up / down: ${v === 50 ? 'centre' : v < 50 ? `${50 - v} % up` : `${v - 50} % down`}`;
+    }
+    /* Panning moves something only while zoomed in. */
+    canPan() {
+        return !!this.view && this.view.cluster_zoom_pct > 100;
+    }
+    canResetView() {
+        return !!this.view && (this.view.cluster_zoom_pct !== 100 || this.view.cluster_pan_x !== 50 || this.view.cluster_pan_y !== 50);
+    }
+    setZoomStep(step) {
+        if (this.view && Number.isInteger(step) && step >= 0 && step <= VIEW_ZOOM_STEPS) {
+            this._sendView(100 + step * VIEW_ZOOM_STEP, this.view.cluster_pan_x, this.view.cluster_pan_y);
+        }
+    }
+    setPanXStep(step) {
+        if (this.view && Number.isInteger(step) && step >= 0 && step <= VIEW_PAN_STEPS) {
+            this._sendView(this.view.cluster_zoom_pct, step * VIEW_PAN_STEP, this.view.cluster_pan_y);
+        }
+    }
+    setPanYStep(step) {
+        if (this.view && Number.isInteger(step) && step >= 0 && step <= VIEW_PAN_STEPS) {
+            this._sendView(this.view.cluster_zoom_pct, this.view.cluster_pan_x, step * VIEW_PAN_STEP);
+        }
+    }
+    resetView() {
+        if (this.canResetView()) {
+            this._sendView(100, 50, 50);
+        }
+    }
+    /* The render changes at once (a scale of the layer on the cluster), patchd saves it. */
+    _sendView(zoom, panX, panY) {
+        this.view = Object.assign({}, this.view, { cluster_zoom_pct: zoom, cluster_pan_x: panX, cluster_pan_y: panY });
+        this.render.send({ cmd: 'cluster_view', zoom: String(zoom), pan_x: String(panX), pan_y: String(panY) });
+        this.patch.send({ cmd: 'cluster-view', zoom, pan_x: panX, pan_y: panY });
+        this.emit('change');
+    }
+    /* The resolution: 0 1088x480 (Robert's), 1 988x436, 2 888x392 (this
+     * copy's default); the render takes it at its next start. */
+    resIndex() {
+        return this.view ? this.view.cluster_res : null;
+    }
+    setRes(i) {
+        if (this.view && (i === 0 || i === 1 || i === 2) && i !== this.view.cluster_res) {
+            this.view = Object.assign({}, this.view, { cluster_res: i });
+            this.patch.send({ cmd: 'map-res', res: i });
+            this.emit('change');
+        }
+    }
+    resHint() {
+        return this.view && this._resAtStart !== null && this.view.cluster_res !== this._resAtStart
+            ? 'Resolution changes after Restart head unit' : '';
     }
 
     /* ---- where the HUD map is: moved from its centre, in HUD pixels ---- */
@@ -1395,6 +1490,17 @@ class WazeClusterControl extends EventEmitter {
                 this.emit('refused');
             }
             this.emit('change');
+        } else if (/^(view-get|cluster-view|map-res)-reply$/.test(msg.ev)) {
+            /* fast-maps-cluster: the view as patchd saved it */
+            if (msg.ok && msg.view) {
+                this.view = msg.view;
+                if (this._resAtStart === null) {
+                    this._resAtStart = msg.view.cluster_res;
+                }
+            } else if (!msg.ok) {
+                this._log.info(`patchd did not save the cluster map view: ${msg.reason || 'refused'}`);
+            }
+            this.emit('change');
         } else if (msg.ev === 'reboot-reply') {
             /* A refused or failed request clears the asked flag; the status
              * that follows says why. A taken one leaves it set until the unit
@@ -1416,5 +1522,6 @@ class WazeClusterControl extends EventEmitter {
 module.exports = {
     WazeClusterControl, LineSocket,
     RENDER_PATH, PATCH_PATH, PENDING_PATH, AA_PENDING_PATH, BOOT_ID_PATH,
-    SIZE, ZOOM_STEP, RESTART_FAILED, SHOWN_ON, HUD_SIZE_STEPS, renderCommands
+    SIZE, ZOOM_STEP, RESTART_FAILED, SHOWN_ON, HUD_SIZE_STEPS, renderCommands,
+    VIEW_ZOOM_STEPS, VIEW_PAN_STEPS
 };

@@ -121,6 +121,23 @@ MapFeed::MapFeed(const FeedConfig &cfg)
     };
 }
 
+/* fast-maps-cluster: the cluster map's zoom and pan as the layer's scale and
+ * pivot. Only the cluster's own map slot (not the HUD, not a host's scene);
+ * 100 % leaves the layer as it always was. */
+static void cluster_view(const FeedConfig &cfg, bool hosted, cr::LayerOptions *lo)
+{
+    if (cfg.target != "map" || hosted || cfg.cluster_zoom_pct <= 100) {
+        lo->sx = lo->sy = 1;
+        lo->pivot = false;
+        return;
+    }
+    const float s = cfg.cluster_zoom_pct / 100.0f;
+    lo->sx = lo->sy = s;
+    lo->pivot = true;
+    lo->px = lo->w * (cfg.cluster_pan_x / 100.0f);
+    lo->py = lo->h * (cfg.cluster_pan_y / 100.0f);
+}
+
 void MapFeed::make_layer()
 {
     part_ = OutputPart();
@@ -242,6 +259,7 @@ void MapFeed::make_layer()
     lo_.w = q.w;
     lo_.h = q.h;
     lo_.visible = live_ && !frozen_ && picture_ == Picture::Shown;
+    cluster_view(cfg_, hosted(), &lo_);
     layer_ = client_.video(lo_, vo);
     if (hosted())
         target_size(client_.targets, host_.into, &tw, &th);
@@ -456,6 +474,20 @@ void MapFeed::set_hud_width(unsigned pct)
     /* the texture's size changes with it: a new layer at the new size */
     log_info("render: HUD map %u%% wide", pct);
     remake_layer();
+}
+
+void MapFeed::set_cluster_view(unsigned zoom_pct, unsigned pan_x, unsigned pan_y)
+{
+    if (zoom_pct == cfg_.cluster_zoom_pct && pan_x == cfg_.cluster_pan_x && pan_y == cfg_.cluster_pan_y)
+        return;
+    cfg_.cluster_zoom_pct = zoom_pct;
+    cfg_.cluster_pan_x = pan_x;
+    cfg_.cluster_pan_y = pan_y;
+    if (!layer_ || cfg_.target != "map")
+        return;
+    cluster_view(cfg_, hosted(), &lo_);
+    client_.set(layer_, lo_);
+    log_info("render: cluster map zoom %u%%, pan %u%%,%u%%", zoom_pct, pan_x, pan_y);
 }
 
 void MapFeed::set_guide_hold(bool hold)
@@ -824,6 +856,9 @@ FeedStatus MapFeed::status(const std::string &decode, const std::string &stream)
     s.hud_offset_x = placed_x_;
     s.hud_keep_shown = cfg_.hud_keep_shown;
     s.hud_offset_y = placed_y_;
+    s.cluster_zoom_pct = cfg_.cluster_zoom_pct;
+    s.cluster_pan_x = cfg_.cluster_pan_x;
+    s.cluster_pan_y = cfg_.cluster_pan_y;
     s.upload_cap_kb = cap_kb_;
     s.upload_reason = budget_reason_;
     s.guide_hold = cfg_.guide_hold;

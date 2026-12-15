@@ -112,6 +112,15 @@ const SHOW_ON_NAME = 'wocShowOn';
 const PROFILE_NAME = 'wocProfile';
 const PROFILE_STATUS_NAME = 'wocProfileStatus';
 const HUD_SIZE_NAME = 'wocHudSize';
+/* fast-maps-cluster: the cluster map view's section */
+const VIEW_HEAD_NAME = 'wocHeadView';
+const VIEW_ZOOM_NAME = 'wocMapZoom';
+const VIEW_PAN_X_NAME = 'wocMapPanX';
+const VIEW_PAN_Y_NAME = 'wocMapPanY';
+const VIEW_RESET_NAME = 'wocMapReset';
+const VIEW_RES_NAME = 'wocMapRes';
+const VIEW_RES_HINT_NAME = 'wocMapResHint';
+const VIEW_SLIDERS = { [VIEW_ZOOM_NAME]: 'setZoomStep', [VIEW_PAN_X_NAME]: 'setPanXStep', [VIEW_PAN_Y_NAME]: 'setPanYStep' };
 const HUD_POS_NAME = 'wocHudPos';
 const HUD_MOVE_NAMES = { left: 'wocHudLeft', right: 'wocHudRight', up: 'wocHudUp', down: 'wocHudDown' };
 const HUD_CENTRE_NAME = 'wocHudCentre';
@@ -234,7 +243,8 @@ class WazeClusterApp extends OnlineApp {
         }
         const names = [STATUS_NAME, MAP_NAME, RESTART_STATUS_NAME, ENABLE_NAME, DISABLE_NAME, WIFI_NAME, WIFI_HINT_NAME, AA_STATUS_NAME,
             AA_ENABLE_NAME, AA_DISABLE_NAME, AA_ZOOM_NAME, AA_ZOOM_OUT_NAME, AA_ZOOM_IN_NAME, AA_CARD_NAME, RESTART_NAME, GUIDE_NAME, TURN_CARD_NAME, TURN_CARD_SHOW_NAME, TURN_CARD_HINT_NAME,
-            HEAD_GENERAL_NAME, HEAD_HUD_NAME, SHOW_ON_NAME, PROFILE_NAME, PROFILE_STATUS_NAME, HUD_NAME, HUD_KEEP_NAME, HUD_SIZE_NAME, HUD_POS_NAME]
+            HEAD_GENERAL_NAME, HEAD_HUD_NAME, SHOW_ON_NAME, PROFILE_NAME, PROFILE_STATUS_NAME, HUD_NAME, HUD_KEEP_NAME, HUD_SIZE_NAME, HUD_POS_NAME,
+            VIEW_HEAD_NAME, VIEW_ZOOM_NAME, VIEW_PAN_X_NAME, VIEW_PAN_Y_NAME, VIEW_RESET_NAME, VIEW_RES_NAME, VIEW_RES_HINT_NAME]
             .concat(Object.values(HUD_MOVE_NAMES), [HUD_CENTRE_NAME, CAPTURE_NAME, CAPTURE_STATUS,
                 LOGS_NAME, LOGS_SAVE, LOGS_STATUS, LOGS_QR, LOGS_URL], LOGS_ROW_NAMES);
         names.forEach((name) => { this._components[name] = rhmi.getByName(name); });
@@ -293,6 +303,24 @@ class WazeClusterApp extends OnlineApp {
                 setImmediate(() => this._render());
             }
         });
+        /* fast-maps-cluster: the zoom and pan sliders change the cluster map at
+         * once; the resolution drop-down is saved for the next start */
+        Object.keys(VIEW_SLIDERS).forEach((name) => {
+            this._components[name].on('changed', (step) => {
+                if (step !== this._written[`cell:${name}:0:Value`]) {
+                    logger.info(`SLIDER ${name} ${step}`);
+                    delete this._written[`cell:${name}:0:Value`];
+                    this._control[VIEW_SLIDERS[name]](step);
+                    setImmediate(() => this._render());
+                }
+            });
+        });
+        this._bind(VIEW_RESET_NAME, () => this._control.resetView());
+        this._components[VIEW_RES_NAME].on('action', (ev) => this._press(VIEW_RES_NAME, () => {
+            delete this._written[`cell:${VIEW_RES_NAME}:SelectedItem`];
+            this._control.setRes(ev && ev.row);
+            this._render();
+        }));
         Object.keys(HUD_MOVE_NAMES).forEach((dir) => this._bind(HUD_MOVE_NAMES[dir], () => this._control.moveHud(dir)));
         this._bind(HUD_CENTRE_NAME, () => this._control.centreHud());
         this._bind(CAPTURE_NAME, () => this._control.capture());
@@ -639,6 +667,30 @@ class WazeClusterApp extends OnlineApp {
         this._write(HUD_POS_NAME, c.hudPositionText());
         Object.values(HUD_MOVE_NAMES).forEach((n) => this._setEnabled(n, adjust));
         this._setEnabled(HUD_CENTRE_NAME, c.canCentreHud());
+        /* fast-maps-cluster: the cluster map view (English only for now) */
+        const known = c.viewKnown();
+        this._write(VIEW_HEAD_NAME, 'Cluster map view');
+        this._writeCell(VIEW_ZOOM_NAME, 'TextDescription', c.zoomText(), 'Text', 0);
+        this._writeCell(VIEW_PAN_X_NAME, 'TextDescription', c.panXText(), 'Text', 0);
+        this._writeCell(VIEW_PAN_Y_NAME, 'TextDescription', c.panYText(), 'Text', 0);
+        if (known) {
+            this._writeCell(VIEW_ZOOM_NAME, 'Value', c.zoomStep(), 'SInt', 0);
+            this._writeCell(VIEW_PAN_X_NAME, 'Value', c.panXStep(), 'SInt', 0);
+            this._writeCell(VIEW_PAN_Y_NAME, 'Value', c.panYStep(), 'SInt', 0);
+        }
+        this._setEnabled(VIEW_ZOOM_NAME, known);
+        this._setEnabled(VIEW_PAN_X_NAME, c.canPan());
+        this._setEnabled(VIEW_PAN_Y_NAME, c.canPan());
+        this._write(VIEW_RESET_NAME, 'Reset zoom and pan');
+        this._setEnabled(VIEW_RESET_NAME, c.canResetView());
+        this._writeCell(VIEW_RES_NAME, 'HeaderText', 'Resolution', 'Text');
+        ["Sharp 1088x480 (Robert's)", 'Balanced 988x436', 'Smooth 888x392'].forEach((text, row) =>
+            this._writeCell(VIEW_RES_NAME, 'ItemText', text, 'Text', row));
+        this._writeCell(VIEW_RES_NAME, 'SelectedItem', known ? c.resIndex() : 2, 'UInt');
+        this._setEnabled(VIEW_RES_NAME, known);
+        const resHint = c.resHint();
+        this._write(VIEW_RES_HINT_NAME, resHint);
+        this._setVisibleComp(VIEW_RES_HINT_NAME, resHint !== '');
     }
 
     _renderLogs() {

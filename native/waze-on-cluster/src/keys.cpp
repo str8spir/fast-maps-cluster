@@ -44,6 +44,12 @@ void define_keys(cld::Config *cfg)
     cfg->define("cluster", "1");
     cfg->define("hud", "0");
     cfg->define("hud_fps", "10");
+    cfg->define("cluster_zoom_pct", "100");
+    cfg->define("cluster_pan_x", "50");
+    cfg->define("cluster_pan_y", "50");
+    /* fast-maps-cluster: the app's resolution choice (map_state_file), over
+     * tex_size: 0 1088x480, 1 988x436, 2 888x392; empty: tex_size */
+    cfg->define("cluster_res", "");
     cfg->define("hud_width_pct", "0");
     cfg->define("hud_offset_x", "0");
     cfg->define("hud_offset_y", "0");

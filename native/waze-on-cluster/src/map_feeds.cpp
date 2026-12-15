@@ -113,6 +113,15 @@ void MapFeeds::set_hud_width(unsigned pct)
         hud_->set_hud_width(pct);
 }
 
+void MapFeeds::set_cluster_view(unsigned zoom_pct, unsigned pan_x, unsigned pan_y)
+{
+    base_.cluster_zoom_pct = zoom_pct;
+    base_.cluster_pan_x = pan_x;
+    base_.cluster_pan_y = pan_y;
+    if (cluster_)
+        cluster_->set_cluster_view(zoom_pct, pan_x, pan_y);
+}
+
 void MapFeeds::set_hud_offset(int dx, int dy)
 {
     base_.hud_offset_x = dx;
@@ -311,6 +320,9 @@ FeedStatus MapFeeds::status(const std::string &decode, const std::string &stream
     }
     s.hud_width_pct = base_.hud_width_pct;
     s.hud_keep_shown = base_.hud_keep_shown;
+    s.cluster_zoom_pct = base_.cluster_zoom_pct;
+    s.cluster_pan_x = base_.cluster_pan_x;
+    s.cluster_pan_y = base_.cluster_pan_y;
     s.hud_offset_x = hud_ ? hud_->hud_offset_x() : base_.hud_offset_x;
     s.hud_offset_y = hud_ ? hud_->hud_offset_y() : base_.hud_offset_y;
     return s;

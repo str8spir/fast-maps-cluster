@@ -87,6 +87,11 @@ std::string status_line(const FeedStatus &s, const char *turn_card, const char *
            ",\"hud_width_pct\":" + std::to_string(s.hud_width_pct) +
            ",\"hud_x\":" + std::to_string(s.hud_offset_x) + ",\"hud_y\":" + std::to_string(s.hud_offset_y) +
            ",\"hud_keep_shown\":" + (s.hud_keep_shown ? "1" : "0") +
+           /* fast-maps-cluster: only while the cluster map is zoomed or panned */
+           (s.cluster_zoom_pct != 100 || s.cluster_pan_x != 50 || s.cluster_pan_y != 50
+                ? ",\"cluster_zoom_pct\":" + std::to_string(s.cluster_zoom_pct) + ",\"cluster_pan_x\":" +
+                      std::to_string(s.cluster_pan_x) + ",\"cluster_pan_y\":" + std::to_string(s.cluster_pan_y)
+                : std::string()) +
            ",\"turn_card\":" + json_escape(turn_card) +
            /* only while a cluster setting keeps the card's manoeuvres away */
            (*turn_card_blocked ? ",\"turn_card_blocked\":" + json_escape(turn_card_blocked) : std::string()) +
@@ -134,6 +139,30 @@ public:
                     m.exit_deg = (int)std::strtol(msg.at("exit").c_str(), nullptr, 10) % 360;
                 choice_.set_example(m, now_ms());
                 show_maneuver();
+            }
+        } else if (cmd == "cluster_view") {
+            /* fast-maps-cluster: the cluster map zoomed (100-400 %) and panned
+             * (the pivot at 0-100 % of its width and height), at once */
+            auto num = [&](const char *k, unsigned cur, long lo, long hi, unsigned *out) {
+                auto it = msg.find(k);
+                if (it == msg.end()) {
+                    *out = cur;
+                    return true;
+                }
+                char *end = nullptr;
+                const long v = std::strtol(it->second.c_str(), &end, 10);
+                if (it->second.empty() || *end || v < lo || v > hi) {
+                    log_warn("cluster_view: %s %s out of range (%ld-%ld)", k, it->second.c_str(), lo, hi);
+                    return false;
+                }
+                *out = (unsigned)v;
+                return true;
+            };
+            unsigned z, px, py;
+            if (num("zoom", feeds_->cluster_zoom_pct(), 100, 400, &z) && num("pan_x", feeds_->cluster_pan_x(), 0, 100, &px) &&
+                num("pan_y", feeds_->cluster_pan_y(), 0, 100, &py)) {
+                log_info("cluster_view: zoom %u%%, pan %u%%,%u%%", z, px, py);
+                feeds_->set_cluster_view(z, px, py);
             }
         } else if (cmd == "cluster" && on != msg.end() && (on->second == "0" || on->second == "1")) {
             feeds_->set_cluster(on->second == "1");
@@ -246,6 +275,18 @@ int serve(Config cfg)
         log_info("%s is not read: the shipped settings, the app's and the opt-in ones apply", kUnreadLocalConf);
     load_map_state(&cfg, cfg.str("map_state_file"));
     load_features(&cfg, cfg.str("features_file"));
+    /* fast-maps-cluster: the app's resolution choice replaces tex_size */
+    {
+        static const char *const kRes[3] = {"1088x480", "988x436", "888x392"};
+        const std::string res = cfg.str("cluster_res");
+        std::string err;
+        if (res == "0" || res == "1" || res == "2") {
+            cfg.set_pair(std::string("tex_size=") + kRes[res[0] - '0'], &err);
+            log_info("cluster_res %s: the map sent at %s", res.c_str(), kRes[res[0] - '0']);
+        } else if (!res.empty()) {
+            log_warn("cluster_res %s: 0, 1 or 2; tex_size instead", res.c_str());
+        }
+    }
     VideoConfig vc;
     vc.fifo_path = cfg.str("fifo_path");
     vc.carplay_group = cfg.str("carplay_group");
@@ -267,6 +308,7 @@ int serve(Config cfg)
         {"target_fps", 0, 60},      {"picture_fps", 0, 60},          {"pan_blocks", 0, 1},
         {"stall_ms", 1000, 600000},
         {"cluster", 0, 1},          {"hud", 0, 1},                   {"hud_fps", 1, 30},
+        {"cluster_zoom_pct", 100, 400}, {"cluster_pan_x", 0, 100}, {"cluster_pan_y", 0, 100},
         {"hud_width_pct", 0, 100},  {"hud_offset_x", -800, 800},     {"hud_offset_y", -800, 800},
         {"hud_scale_down", 0, 1},   {"hud_round_corners", 0, 1},     {"hud_black_background", 0, 1},
         {"hud_keep_shown", 0, 1},
@@ -312,6 +354,9 @@ int serve(Config cfg)
     fc.socket = cfg.str("render_socket");
     if (const char *why = parse_map_rect(cfg.str("map_rect"), &fc.rect))
         log_warn("map_rect = %s is ignored: %s; the map area instead", cfg.str("map_rect").c_str(), why);
+    fc.cluster_zoom_pct = (unsigned)cfg.num("cluster_zoom_pct");
+    fc.cluster_pan_x = (unsigned)cfg.num("cluster_pan_x");
+    fc.cluster_pan_y = (unsigned)cfg.num("cluster_pan_y");
     fc.hud_width_pct = (unsigned)cfg.num("hud_width_pct");
     if (fc.hud_width_pct && fc.hud_width_pct < 20) {
         log_warn("hud_width_pct %u: 0 or 20-100; the default box instead", fc.hud_width_pct);

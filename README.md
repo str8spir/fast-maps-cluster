@@ -38,6 +38,20 @@ cluster stream, the turn card, street names, ETA bar and route arrow stay
 readable, and only the smallest building labels go soft. A still map was
 already at 30 fps and is unchanged.
 
+### Cluster map view (Maps on cluster (fast) 0.7.3 and later)
+
+A section in the app with:
+
+- **Zoom** (100-400 %) and **Pan left / right**, **Pan up / down** sliders.
+  They change the map on the cluster at once, with no restart: the cluster
+  scales the map layer itself (cluster-render's `sx`, `sy` and pivot), so
+  nothing more is sent over the link. Zooming in enlarges the picture the
+  phone sends, so it gets softer the further in you go.
+- **Reset zoom and pan**.
+- **Resolution**: Sharp 1088x480 (Robert's), Balanced 988x436 (about 82 % of
+  the bytes) or Smooth 888x392 (about 67 %, the default). It takes effect
+  after the head unit restarts.
+
 Also changed, so it can sit beside Robert's repository:
 
 - The app's id is `str8spir_maps_cluster` and its titles say "(fast)".

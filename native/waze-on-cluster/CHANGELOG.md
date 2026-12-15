@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+fast-maps-cluster: the cluster map can be zoomed (100-400 %) and panned
+while it shows, with no restart and no extra upload: a `cluster_view`
+control command sets the map layer's scale and pivot, which the cluster
+applies itself. The map's resolution can be chosen: `cluster_res` in
+map_state_file (0 1088x480, 1 988x436, 2 888x392) replaces `tex_size` at the
+next start. patchd saves both (`cluster-view`, `map-res`, `view-get`),
+shared by every driver profile. Not yet tested on a car.
+
 ## 0.16.7
 
 fast-maps-cluster: a modified copy of Robert Nisipeanu's waze-on-cluster

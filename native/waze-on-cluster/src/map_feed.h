@@ -120,6 +120,12 @@ struct FeedConfig {
     /* On the HUD: kept shown over the stock HMI's pop-ups (the layer's
      * yield 0); else it gives way to them (cluster-render's hud_yield_slots). */
     bool hud_keep_shown = false;
+    /* fast-maps-cluster: on the cluster's own map slot, the map zoomed
+     * (100-400 %, the KOMBI scales the layer about a pivot; nothing more is
+     * sent) and panned: the pivot at pan_x / pan_y % of the map's width and
+     * height (50 50: the centre; 0: the left or top edge stays put). */
+    unsigned cluster_zoom_pct = 100;
+    unsigned cluster_pan_x = 50, cluster_pan_y = 50;
     /* A target shown smaller than the decoded frame (the HUD) gets the frame
      * scaled on the head unit to the size it is shown at (atlas_scale.h), on
      * a worker thread, at most video.fps a second, rounded to these level
@@ -162,6 +168,7 @@ struct FeedStatus {
     unsigned hud_width_pct = 0;   /* the HUD map's size setting (0: the default) */
     int hud_offset_x = 0, hud_offset_y = 0;   /* and where it is moved to from the centre */
     bool hud_keep_shown = false;   /* the HUD map kept shown over the stock HMI's pop-ups */
+    unsigned cluster_zoom_pct = 100, cluster_pan_x = 50, cluster_pan_y = 50;   /* fast-maps-cluster */
 };
 
 /* Whether a status is worth a log line: its state, reason or target differs
@@ -226,6 +233,10 @@ public:
     /* The HUD map kept shown over the stock HMI's pop-ups or not
      * (FeedConfig::hud_keep_shown), at once. */
     void set_hud_keep_shown(bool keep);
+    /* fast-maps-cluster: the cluster map's zoom and pan
+     * (FeedConfig::cluster_zoom_pct, cluster_pan_x/y), at once with a set of
+     * the layer's scale and pivot: no new texture, nothing more uploaded. */
+    void set_cluster_view(unsigned zoom_pct, unsigned pan_x, unsigned pan_y);
     /* A layer to take frames: made, and not reported disabled by
      * cluster-render. */
     bool takes_frames() const { return layer_ && !disabled(); }

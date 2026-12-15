@@ -13,8 +13,9 @@
 
 namespace woc {
 
-const char *const kMapStateKeys[6] = {"cluster",      "hud",          "hud_width_pct",
-                                      "hud_offset_x", "hud_offset_y", "hud_keep_shown"};
+const char *const kMapStateKeys[10] = {"cluster",        "hud",           "hud_width_pct",   "hud_offset_x",
+                                       "hud_offset_y",   "hud_keep_shown", "cluster_zoom_pct", "cluster_pan_x",
+                                       "cluster_pan_y",  "cluster_res"};
 
 namespace {
 
@@ -34,6 +35,14 @@ bool valid(const std::string &key, const std::string &value)
         return false;
     if (key == "hud_width_pct")
         return v == 0 || (v >= 20 && v <= 100);
+    /* fast-maps-cluster: the map's resolution, one of the app's three
+     * (0: 1088x480, 1: 988x436, 2: 888x392; main.cpp) */
+    if (key == "cluster_res")
+        return v >= 0 && v <= 2;
+    if (key == "cluster_zoom_pct")
+        return v >= 100 && v <= 400;
+    if (key == "cluster_pan_x" || key == "cluster_pan_y")
+        return v >= 0 && v <= 100;
     if (key == "hud_offset_x" || key == "hud_offset_y")
         return v >= -800 && v <= 800;
     return v == 0 || v == 1;

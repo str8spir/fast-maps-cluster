@@ -65,6 +65,10 @@
  *                  {"cmd":"hud-size","hud_width_pct":0|20..100}   (over 85 saved as 85)
  *                  {"cmd":"hud-pos","hud_x":-800..800,"hud_y":-800..800}
  *                  {"cmd":"hud-keep-shown","on":0|1}
+ *                  {"cmd":"cluster-view","zoom":100..400,"pan_x":0..100,"pan_y":0..100}
+ *                  {"cmd":"map-res","res":0|1|2}   fast-maps-cluster: saved as
+ *                                   cluster_zoom_pct, cluster_pan_x, cluster_pan_y
+ *                                   and cluster_res in MAP_STATE
  *                                   the map on the cluster on or off, on the HUD on
  *                                   or off, the HUD's size
  *                                   (0: the default box), where it is moved from
@@ -292,6 +296,9 @@ var LOCAL_CONF = process.env.WOC_LOCAL_CONF || '/var/opt/waze-on-cluster/waze-on
  * start with any of MAP_KEYS in. */
 var MAP_STATE = path.join(STATE_DIR, 'map.state.conf');
 var MAP_KEYS = ['cluster', 'hud', 'hud_width_pct', 'hud_offset_x', 'hud_offset_y', 'hud_keep_shown'];
+/* fast-maps-cluster: the cluster map's zoom, pan and resolution, in MAP_STATE
+ * too but shared by every driver profile (written by their own commands). */
+var VIEW_KEYS = ['cluster_zoom_pct', 'cluster_pan_x', 'cluster_pan_y', 'cluster_res'];
 /* The opt-in settings: the render reads this file (its features_file) over
  * its configuration. Not in LOCAL_CONF, which every release up to 0.10.7
  * refuses to start with any of FEATURE_KEYS in; no release before 0.10.9
@@ -330,7 +337,10 @@ function rewriteConf(file, set, drop) {
 function mapValueOk(k, v) {
     var n = Number(v);
     return /^-?\d+$/.test(v) && (k === 'hud_width_pct' ? n === 0 || (n >= 20 && n <= 100)
-        : /^hud_offset_/.test(k) ? n >= -800 && n <= 800 : n === 0 || n === 1);
+        : /^hud_offset_/.test(k) ? n >= -800 && n <= 800
+        : k === 'cluster_zoom_pct' ? n >= 100 && n <= 400
+        : /^cluster_pan_/.test(k) ? n >= 0 && n <= 100
+        : k === 'cluster_res' ? n >= 0 && n <= 2 : n === 0 || n === 1);
 }
 
 /* Moves any of MAP_KEYS found in LOCAL_CONF into MAP_STATE, a value already
@@ -410,6 +420,24 @@ function saveMapSettings(sock, ev, settings, what) {
     clearTimeout(m.timer);
     m.timer = setTimeout(flushMapSettings, MAP_SAVE_MS);
 }
+/* fast-maps-cluster: VIEW_KEYS as MAP_STATE holds them, defaults for the rest. */
+function viewSettings() {
+    var c = readConf(MAP_STATE), v = {};
+    VIEW_KEYS.forEach(function (k) { v[k] = k in c && mapValueOk(k, c[k]) ? Number(c[k]) : VIEW_DEFAULTS[k]; });
+    return v;
+}
+/* Writes VIEW_KEYS into MAP_STATE at once (rewriteConf keeps every other
+ * line), and replies with what it holds now. */
+function saveView(sock, ev, set) {
+    try {
+        rewriteConf(MAP_STATE, set, []);
+        log('the cluster map view: ' + Object.keys(set).map(function (k) { return k + ' ' + set[k]; }).join(', ') + ' (saved)');
+        reply(sock, { ev: ev, ok: true, view: viewSettings() });
+    } catch (e) {
+        log('saving the cluster map view failed: ' + e.message);
+        reply(sock, { ev: ev, ok: false, reason: e.message });
+    }
+}
 function flushMapSettings() {
     var m = mapSave, err = null;
     if (!m) return;
@@ -465,6 +493,7 @@ var PROFILES_FILE = path.join(STATE_DIR, 'profiles.json');
 var PROFILE_ID = /^[A-Za-z0-9][A-Za-z0-9._:@+={}-]{0,127}$/;
 var MAX_OWN = 16;
 var MAP_DEFAULTS = { cluster: 1, hud: 0, hud_width_pct: 0, hud_offset_x: 0, hud_offset_y: 0, hud_keep_shown: 0 };
+var VIEW_DEFAULTS = { cluster_zoom_pct: 100, cluster_pan_x: 50, cluster_pan_y: 50, cluster_res: 2 };
 var profiles = null;          /* PROFILES_FILE as read at the start, and changed since */
 var currentProfile;           /* the profile the app last told (null: none; undefined: not told since the start) */
 var restored = false;         /* MAP_STATE written from PROFILES_FILE at the start, not yet told to the app */
@@ -2784,6 +2813,27 @@ function handle(line, sock) {
     if (msg.cmd === 'hud-keep-shown') {
         if (msg.on !== 0 && msg.on !== 1) { reply(sock, { ev: 'hud-keep-shown-reply', ok: false, reason: 'on must be 0 or 1' }); return; }
         saveMapSettings(sock, 'hud-keep-shown-reply', { hud_keep_shown: msg.on }, 'the HUD map over pop-ups');
+        return;
+    }
+    /* fast-maps-cluster: the cluster map's zoom (100-400 %) and pan (0-100 %
+     * each), and its resolution (0 1088x480, 1 988x436, 2 888x392; the
+     * render's next start). */
+    if (msg.cmd === 'view-get') { reply(sock, { ev: 'view-get-reply', ok: true, view: viewSettings() }); return; }
+    if (msg.cmd === 'cluster-view') {
+        var whole = function (v, lo, hi) { return typeof v === 'number' && v === Math.floor(v) && v >= lo && v <= hi; };
+        if (!whole(msg.zoom, 100, 400) || !whole(msg.pan_x, 0, 100) || !whole(msg.pan_y, 0, 100)) {
+            reply(sock, { ev: 'cluster-view-reply', ok: false, reason: 'zoom must be 100-400 %, pan 0-100 %' });
+            return;
+        }
+        saveView(sock, 'cluster-view-reply', { cluster_zoom_pct: msg.zoom, cluster_pan_x: msg.pan_x, cluster_pan_y: msg.pan_y });
+        return;
+    }
+    if (msg.cmd === 'map-res') {
+        if (msg.res !== 0 && msg.res !== 1 && msg.res !== 2) {
+            reply(sock, { ev: 'map-res-reply', ok: false, reason: 'res must be 0, 1 or 2' });
+            return;
+        }
+        saveView(sock, 'map-res-reply', { cluster_res: msg.res });
         return;
     }
     /* The driver profile and its own settings: not operations on carplay either. */

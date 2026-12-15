@@ -1214,7 +1214,7 @@ test('while any operation runs, every operation is greyed in both sections and n
         c.requestRestart();
     }
     await sleep(50);
-    assert.deepStrictEqual(patch.received.filter((m) => m.cmd !== 'status'), [], 'nothing sent');
+    assert.deepStrictEqual(patch.received.filter((m) => m.cmd !== 'status' && m.cmd !== 'view-get'), [], 'nothing sent');
     assert.strictEqual(c.statusText(), 'Status: Not patched', 'CarPlay\'s line is its own while Android Auto runs');
     patch._broadcast(patch._status());
     await until('idle again', () => c.canEnable() && c.canDisableAa());
