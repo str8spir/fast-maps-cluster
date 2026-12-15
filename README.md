@@ -1,98 +1,170 @@
 # fast-maps-cluster
 
-**Maps on cluster (fast)**: the CarPlay or Android Auto map on the instrument
-cluster of a BMW with iDrive 7, tuned to move more smoothly. It's a modified
-copy of Robert Nisipeanu's
+**Maps on cluster (fast)** puts the CarPlay or Android Auto map on the
+instrument cluster of a BMW with iDrive 7, tuned so it moves more smoothly,
+with live zoom, pan and a choice of sharpness. It's a modified copy of
+Robert Nisipeanu's
 [robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps)
 (GPL-3.0-or-later), taken at upstream commit `4709af7` (waze-on-cluster 0.16.7,
-Maps on cluster 0.7.2). Nearly all of the code is Robert's.
+Maps on cluster 0.7.2). Nearly all of the code is Robert's; see
+[Credits](#credits).
 
-## Why
+![The map on the cluster, photo from Robert's repository](docs/hud/cluster-map.jpg)
+
+*Photo: Robert Nisipeanu's Maps on cluster in a 2021 X5 45e (from his repository).*
+
+- [Why this fork](#why-this-fork)
+- [What's different](#whats-different)
+- [Cluster map view: zoom, pan, resolution](#cluster-map-view-zoom-pan-resolution)
+- [Install](#install) · [Update](#update) · [Go back to Robert's](#go-back-to-roberts)
+- [Status and known limits](#status-and-known-limits)
+- [Releases](#releases)
+- [Credits](#credits)
+
+## Why this fork
 
 The head unit sends the map to the cluster (KOMBI) over a link that carries
-about 5,500 KB/s before the cluster starts to flicker (Robert's own
-measurements, `cluster-render.conf`). One exact 1088x480 map frame is about
-783 KB, so while the map pans in a turn and every part of it changes, it
-gets only about 7 frames a second. That's the stutter.
+about **5,500 KB/s** before the cluster starts to flicker. That number is
+Robert's own measurement (`cluster-render.conf`): at 8,000 KB/s the cluster
+flashed black, so it is not safe to raise.
 
-## What changed
+One exact 1088x480 map frame (YUV 4:2:0) is about **783 KB**. When the map
+pans in a turn, every part of the picture changes, so the link can only carry
+about **7 frames a second**. That is the stutter you see in corners and
+roundabouts. A still map was always smooth, because only changed 64x64 tiles
+are sent.
 
-Two defaults in `native/waze-on-cluster/waze-on-cluster.conf` (and `src/keys.cpp`):
+This fork sends fewer bytes per frame, so the same link carries more frames.
 
-| Setting | Robert's | Here | Effect |
+![Bytes per frame and frames per second for each resolution](docs/fast/fps-by-resolution.png)
+
+*Calculated from frame sizes and the 5,500 KB/s budget, not measured on a car.*
+
+## What's different
+
+| Setting | Robert's | This fork | Effect |
 |---|---|---|---|
-| `tex_size` | `1088x480` | `888x392` | The head unit's GPU shrinks the phone's picture to 888x392 and the cluster stretches it back over the 1088x480 map area: about two thirds of the bytes a frame. |
-| `always_packed` | `0` | `1` | Every update goes as 4x4 colour blocks (Robert's packed format): about a third of the bytes. |
+| `tex_size` | `1088x480` | `888x392` | The head unit's GPU shrinks the phone's picture, and the cluster stretches it back over the 1088x480 map area: about two thirds of the bytes. |
+| `always_packed` | `0` | `1` | Every update is sent as 4x4 colour blocks (Robert's packed format): about a third of the bytes. |
 
-Worst case, a panning map, at 5,500 KB/s:
+Together that is about **174 KB** a frame, so a panning map reaches the
+phone's **30 fps** cap instead of about 7.
 
-| | Bytes a frame | Frames a second |
-|---|---|---|
-| 1088x480 exact (upstream) | 783 KB | ~7 |
-| 1088x480 packed | ~261 KB | ~21 |
-| 888x392 exact | 522 KB | ~10 |
-| **888x392 packed (this fork)** | **~174 KB** | **30 (the cap)** |
+**The cost** is a slightly softer picture. On a preview from Google's Android
+Auto Desktop Head Unit (cluster stream), the turn card, street names, ETA bar
+and route arrow stayed readable; only the smallest labels went soft. If you
+prefer sharpness, pick **Sharp** or **Balanced** under Resolution.
 
-The cost is a slightly softer picture: in a preview from Android Auto's
-cluster stream, the turn card, street names, ETA bar and route arrow stay
-readable, and only the smallest building labels go soft. A still map was
-already at 30 fps and is unchanged.
+![The three resolutions compared on a synthetic test map](docs/fast/resolution-compare.png)
 
-### Cluster map view (Maps on cluster (fast) 0.7.3 and later)
+*Synthetic test map (not a car photo), passed through each resolution and the
+packed format, then stretched back to the 1088x480 map area.*
 
-A section in the app with:
-
-- **Zoom** (100-400 %) and **Pan left / right**, **Pan up / down** sliders.
-  They change the map on the cluster at once, with no restart: the cluster
-  scales the map layer itself (cluster-render's `sx`, `sy` and pivot), so
-  nothing more is sent over the link. Zooming in enlarges the picture the
-  phone sends, so it gets softer the further in you go.
-- **Reset zoom and pan**.
-- **Resolution**: Sharp 1088x480 (Robert's), Balanced 988x436 (about 82 % of
-  the bytes) or Smooth 888x392 (about 67 %, the default). It takes effect
-  after the head unit restarts.
-
-Also changed, so it can sit beside Robert's repository:
+Also changed, so it can sit beside Robert's source in the Store:
 
 - The app's id is `str8spir_maps_cluster` and its titles say "(fast)".
 - The catalog publishes only the app and `waze-on-cluster`. `cluster-render`
-  (the shared cluster renderer every cluster app uses) is built against here
-  but always installed from Robert's source.
+  (the shared renderer every cluster app uses) always comes from Robert's
+  source, so other cluster apps (Cluster+, Cluster Info, and so on) keep
+  working with it.
 - Release-history tests fetch Robert's release tags from his repository.
 
-## Status
+## Cluster map view: zoom, pan, resolution
 
-Tested: the full `waze-on-cluster` test suite and the release tests, and a
-visual preview from Google's Android Auto Desktop Head Unit 2.1 cluster
-screen. **Not yet tested on a car.** The frame rates above are calculated,
-not measured.
+Since **Maps on cluster (fast) 0.7.3** (map service 0.16.8), the app has a
+**Cluster map view** section:
+
+![Cluster map view settings (illustration)](docs/fast/settings-cluster-map-view.png)
+
+*Illustration of the rows, not a screenshot from the car.*
+
+| Control | Range | Takes effect |
+|---|---|---|
+| **Zoom** | 100-400 %, steps of 25 % | At once, no restart |
+| **Pan left / right** | 0-100 %, steps of 10 % (only while zoomed) | At once |
+| **Pan up / down** | 0-100 %, steps of 10 % (only while zoomed) | At once |
+| **Reset zoom and pan** | back to 100 %, centred | At once |
+| **Resolution** | Sharp 1088x480 (Robert's), Balanced 988x436, Smooth 888x392 (default) | After a head unit restart |
+
+How it works: zoom and pan change the cluster map layer's own scale and pivot
+point (cluster-render's `sx`, `sy`, `px`, `py`). The cluster does the
+scaling itself, so **nothing extra is sent over the link** and the frame rate
+doesn't change. Zooming enlarges the picture the phone sent, so the map gets
+softer the further in you go. Pan picks the point that stays fixed while
+zooming, for example 75 % up/down keeps your car arrow in view.
+
+![Zoom 100 % compared to zoom 200 % panned down](docs/fast/zoom-pan.png)
+
+*Illustration with the synthetic test map.*
+
+The settings are saved on the head unit (`map_state` file) and are shared by
+all driver profiles. Balanced is about 82 % of Sharp's bytes, Smooth about 67 %;
+both are always packed in this fork.
 
 ## Install
 
 1. In the MGU Store, uninstall Robert's **Maps on cluster** app and its
-   **Maps on cluster** tool (`waze-on-cluster`). Keep his **Cluster renderer**.
-2. Add the source `str8spir/fast-maps-cluster` (Releases). It's private, so sign
-   in to GitHub in the Store and install the mgu-store GitHub App on this repo.
-3. Install **Maps on cluster (fast)** and restart the head unit when asked.
+   **Maps on cluster** tool (`waze-on-cluster`). **Keep his Cluster renderer.**
+2. Add the source **`str8spir/fast-maps-cluster`** with the channel
+   **Releases**. The repository is public, so no GitHub sign-in is needed.
+3. Install **Maps on cluster (fast)**. The Store installs the map service
+   (`waze-on-cluster`, fast) with it.
+4. Restart the head unit when the Store asks.
+5. In the car's settings, set **Instrument cluster > Central display area**
+   to **Map view**, connect your phone and start a route.
 
-To go back: uninstall the (fast) app and tool, then install Robert's again.
-The same two settings can also be tried on Robert's version by hand, over
-SSH (`always_packed = 1` in `/var/opt/waze-on-cluster/features.conf`).
+## Update
+
+Open the Store, **Installed**, and update **Maps on cluster (fast)**. A
+component updates only from the source that installed it, so keep this
+source added. After an update that changes the map service, restart the head
+unit.
+
+## Go back to Robert's
+
+Uninstall the (fast) app and its tool, then install **Maps on cluster** from
+`robertnisipeanu/idrive-apps`. You can also try the speed settings on
+Robert's own version over SSH: `always_packed = 1` in
+`/var/opt/waze-on-cluster/features.conf`, then restart the head unit.
+
+## Status and known limits
+
+- **Tested:** the full `waze-on-cluster` test suite, the app's page and
+  control tests, the release tests, GitHub's CI, and a visual preview on
+  Google's Android Auto Desktop Head Unit 2.1 (cluster screen 1280x720).
+- **Not yet tested on a car.** The frame rates are calculated. Please report
+  what you see.
+- The new Cluster map view rows are in English only for now.
+- Turning the HUD map on uses up to half of the upload budget, so the
+  cluster map gets fewer frames while it is on.
+- Phone apps cap the stream at 30 fps, so no setting goes above that.
+
+## Releases
+
+Each version is a GitHub release with notes and the installable file:
+[Releases](https://github.com/str8spir/fast-maps-cluster/releases).
+
+| Version | What's new |
+|---|---|
+| Maps on cluster (fast) 0.7.3 + map service 0.16.8 | Live zoom and pan sliders, Reset, Resolution choice |
+| Maps on cluster (fast) 0.7.2 + map service 0.16.7 | First release: 888x392 packed by default, own app id |
 
 ## Credits
 
 - **Robert Nisipeanu** ([robertnisipeanu](https://github.com/robertnisipeanu)):
-  Maps on cluster, waze-on-cluster, cluster-render, the packed-block format
-  and the upload budget this fork tunes, and the
+  Maps on cluster, waze-on-cluster, cluster-render, the packed-block format,
+  the upload budget this fork tunes, and the
   [mgu Store](https://github.com/robertnisipeanu/mgu-store). All of the hard
-  work is his.
+  work is his. If you like this, thank him first.
 - **adivro-hub** ([adivro-hub/maps-cluster](https://github.com/adivro-hub/maps-cluster)):
   the pattern for a renamed copy that keeps Robert's cluster-render.
 - **cauliflowermossgrape** ([idrive7-8-ssh-root](https://github.com/cauliflowermossgrape/idrive7-8-ssh-root)):
   root access, without which none of this runs.
 - Google's Android Auto Desktop Head Unit, used for the preview bench.
 - Changes by Sorin ([str8spir](https://github.com/str8spir)), written with
-  Claude Code (Claude Opus 5.5).
+  Claude Code (Claude Opus 5.5). Licence: GPL-3.0-or-later, as upstream.
+
+The rest of this file is Robert's original README, kept for reference.
 
 ---
 

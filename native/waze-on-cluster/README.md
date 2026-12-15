@@ -1,5 +1,9 @@
 # waze-on-cluster
 
+> fast-maps-cluster copy: defaults `tex_size = 888x392` and `always_packed = 1`,
+> plus the `cluster_view` command and `cluster_res` setting
+> ([CHANGELOG](CHANGELOG.md), [README](../../README.md)). Otherwise Robert's.
+
 The part of [Maps on cluster](../../apps/str8spir_maps_cluster) that runs in
 the background: it puts the CarPlay or Android Auto map on the instrument
 cluster of a BMW with iDrive 7.

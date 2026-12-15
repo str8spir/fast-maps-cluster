@@ -217,8 +217,11 @@ const targets = {
             let release = view();
             if (!release) {
                 const commit = cp.execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO, encoding: 'utf8' }).trim();
+                // fast-maps-cluster: release/notes/<tag>.md, when there is one, is the release's notes
+                const notesFile = path.join(REPO, 'release', 'notes', `${tag}.md`);
+                const notes = fs.existsSync(notesFile) ? ['--notes-file', notesFile] : ['--notes', entry.description || tag];
                 gh(['release', 'create', tag, file, '-R', WHERE, '--target', commit, '--latest',
-                    '--title', `${entry.title} ${entry.version}`, '--notes', entry.description || tag]);
+                    '--title', `${entry.title} ${entry.version}`].concat(notes));
                 release = view();
             } else if (release.assets.length !== 1 || assetSha256(tag) !== entry.artifact.sha256) {
                 release.assets.forEach((a) => gh(['api', '-X', 'DELETE', `repos/${WHERE}/releases/assets/${a.id}`]));

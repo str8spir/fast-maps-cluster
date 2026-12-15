@@ -111,3 +111,13 @@ and `versions` against its base.
 ## License
 
 GPL-3.0-or-later (`LICENSE` at the repository root).
+
+## Release notes (fast-maps-cluster)
+
+Before releasing a version, write its GitHub release notes as
+`release/notes/<id>@<version>.md` (for example
+`release/notes/str8spir_maps_cluster@0.7.4.md`): what's new, why, how to
+update, how it was tested, and credits, with example images from
+`docs/fast/` linked through `raw.githubusercontent.com`. Publishing uses that
+file as the release's notes; without one it falls back to the component's
+description.

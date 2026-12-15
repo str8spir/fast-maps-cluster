@@ -1,4 +1,11 @@
-# Maps on cluster
+# Maps on cluster (fast)
+
+> This is **Maps on cluster (fast)** from
+> [str8spir/fast-maps-cluster](https://github.com/str8spir/fast-maps-cluster),
+> a modified copy of Robert Nisipeanu's Maps on cluster: smoother map by
+> default (888x392, packed), plus live zoom, pan and resolution choice. What
+> differs and how to install it: [the repository's README](../../README.md).
+> Everything below is Robert's guide and applies the same way.
 
 Shows your phone's navigation map on the instrument cluster of a BMW with
 iDrive 7. It can also show it on the head-up display (experimental).
@@ -13,10 +20,10 @@ Android Auto. The app's **Status** for each tells you.
 
 ## Install
 
-1. In the [mgu Store](https://github.com/robertnisipeanu/mgu-store), install
-   **Maps on cluster** from the `robertnisipeanu/idrive-apps` source (add the
-   source if your Store doesn't list it). The Store installs everything it
-   needs with it.
+1. In the [mgu Store](https://github.com/robertnisipeanu/mgu-store), uninstall
+   Robert's **Maps on cluster** app and tool (keep his Cluster renderer), add
+   the source `str8spir/fast-maps-cluster` (Releases), and install
+   **Maps on cluster (fast)**. The Store installs everything it needs with it.
 2. Restart the head unit when the Store asks.
 3. In the car's settings, set **Instrument cluster > Central display area**
    to **Map view**.
