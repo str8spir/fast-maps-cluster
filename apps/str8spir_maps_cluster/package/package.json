@@ -1,7 +1,7 @@
 {
   "name": "str8spir_maps_cluster",
   "version": "0.7.2",
-  "description": "Shows the CarPlay or Android Auto map on the instrument cluster, and on the HUD if you choose. On supported cars it turns on by itself after you install it and restart the head unit.",
+  "description": "Shows the CarPlay or Android Auto map on the instrument cluster, tuned for a smoother moving map (sent at 888x392, packed). A modified copy of Robert Nisipeanu's Maps on cluster (robertnisipeanu/idrive-apps, GPL-3.0); all credit for the app is his. Uninstall his Maps on cluster first.",
   "private": false,
   "main": "javascript/runner.js",
   "oapAppSettings": {

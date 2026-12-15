@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+fast-maps-cluster: Robert Nisipeanu's Maps on cluster 0.7.2, renamed
+*Maps on cluster (fast)* (id `str8spir_maps_cluster`) so it can be installed
+from this source, with the waze-on-cluster released beside it (888x392,
+packed updates). Uninstall Robert's Maps on cluster app and tool first; keep
+his Cluster renderer. Not yet tested on a car.
+
 ## 0.7.2
 
 While BMW's navigation guides a route of its own, the cluster and HUD maps

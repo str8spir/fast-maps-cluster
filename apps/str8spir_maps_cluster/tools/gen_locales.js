@@ -38,6 +38,10 @@ const RHMI_TEXTS = {
     SID_WOC_LOGS: 'Logs'
 };
 
+/* fast-maps-cluster: what the RHMI texts add to their translation, so this copy's tile and
+ * Store entry are told from Robert's Maps on cluster. */
+const RHMI_SUFFIX = { SID_WOC_TITLE: ' (fast)' };
+
 /* The HMI's English text files (the oap-sdk's names for ENGLISCH__UK and ENGLISCH__US). */
 const ENGLISH = ['en_GB', 'en_US'];
 
@@ -71,12 +75,14 @@ function runtimeFiles() {
 /* The RHMI text files, by file name: English, and each locale's (its rhmiTexts). */
 function texts() {
     const out = {};
-    ENGLISH.forEach((n) => { out[`${n}.json`] = RHMI_TEXTS; });
+    const english = {};
+    Object.keys(RHMI_TEXTS).forEach((id) => { english[id] = RHMI_TEXTS[id] + (RHMI_SUFFIX[id] || ''); });
+    ENGLISH.forEach((n) => { out[`${n}.json`] = english; });
     read().forEach((l) => {
         const file = {};
         Object.keys(RHMI_TEXTS).forEach((id) => {
             const en = RHMI_TEXTS[id];
-            file[id] = Object.prototype.hasOwnProperty.call(l.words, en) ? l.words[en] : en;
+            file[id] = (Object.prototype.hasOwnProperty.call(l.words, en) ? l.words[en] : en) + (RHMI_SUFFIX[id] || '');
         });
         l.rhmiTexts.forEach((n) => { out[`${n}.json`] = file; });
     });

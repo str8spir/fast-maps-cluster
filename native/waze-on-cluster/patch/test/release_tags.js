@@ -24,6 +24,8 @@ var cp = require('child_process');
 
 var REPO = path.join(__dirname, '..', '..', '..', '..');
 var FETCH_MS = 120000;
+/* fast-maps-cluster: earlier releases are Robert's, so their tags come from his repository. */
+var TAGS_REMOTE = process.env.WOC_TAGS_REMOTE || 'https://github.com/robertnisipeanu/idrive-apps.git';
 var LOCKED = /\.lock'?:? File exists|Unable to create '[^']*\.lock'|cannot lock ref|shallow file has changed|could not lock|is at [0-9a-f]+ but expected/i;
 
 function git(args) { return cp.execFileSync('git', args, { cwd: REPO, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 26 }); }
@@ -40,7 +42,7 @@ function pause(ms) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0
 function fetch(pattern) {
     var shallow = false;
     try { shallow = git(['rev-parse', '--is-shallow-repository']).trim() === 'true'; } catch (e) {}
-    var args = ['fetch', '--no-tags'].concat(shallow ? ['--depth=1'] : [], ['origin', '+refs/tags/' + pattern + ':refs/tags/' + pattern]);
+    var args = ['fetch', '--no-tags'].concat(shallow ? ['--depth=1'] : [], [TAGS_REMOTE, '+refs/tags/' + pattern + ':refs/tags/' + pattern]);
     var end = Date.now() + FETCH_MS, wait = 50;
     for (;;) {
         var r = cp.spawnSync('git', args, { cwd: REPO, encoding: 'utf8' });

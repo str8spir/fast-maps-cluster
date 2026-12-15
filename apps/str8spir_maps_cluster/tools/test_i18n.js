@@ -104,7 +104,8 @@ all.forEach((l) => {
     }
     l.rhmiTexts.forEach((name) => eq(readText(name), generated[`${name}.json`], `${name}.json: as tools/gen_locales.js writes it`));
 });
-['en_GB', 'en_US'].forEach((name) => eq(readText(name), locales.RHMI_TEXTS, `${name}.json: English`));
+// fast-maps-cluster: the English text files, with the title's " (fast)" (gen_locales.js RHMI_SUFFIX)
+['en_GB', 'en_US'].forEach((name) => eq(readText(name), generated[`${name}.json`], `${name}.json: English`));
 eq(JSON.parse(fs.readFileSync(path.join(TREE, 'rhmiData', 'application.json'), 'utf8')).application.defaultLanguage, 'en_GB',
     'application.json: English by default');
 // every HMI display language: English or one locale's, with its text file

@@ -4,7 +4,7 @@
   "version": "0.16.7",
   "license": "GPL-3.0-or-later",
   "title": "Maps on cluster (fast)",
-  "description": "Runs the cluster map in the background. It is installed with the Maps on cluster app, which you use to control it.",
+  "description": "Runs the cluster map in the background, with faster defaults (888x392, packed updates). Robert Nisipeanu's waze-on-cluster, modified. Installed with Maps on cluster (fast).",
   "requires": {
     "mgu-deploy": "0.8.35",
     "cluster-render": "0.9.2"

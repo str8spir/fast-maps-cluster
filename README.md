@@ -1,17 +1,86 @@
 # fast-maps-cluster
 
-A modified copy of [robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps)
-(GPL-3.0-or-later, upstream commit 4709af7), tuned for a smoother cluster map. Changes:
+**Maps on cluster (fast)**: the CarPlay or Android Auto map on the instrument
+cluster of a BMW with iDrive 7, tuned to move more smoothly. It's a modified
+copy of Robert Nisipeanu's
+[robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps)
+(GPL-3.0-or-later), taken at upstream commit `4709af7` (waze-on-cluster 0.16.7,
+Maps on cluster 0.7.2). Nearly all of the code is Robert's.
 
-- the app's id is `str8spir_maps_cluster` and its titles say "(fast)";
-- the catalog publishes only the app and `waze-on-cluster`; `cluster-render`
-  is built against here but installed from Robert's source;
-- `waze-on-cluster` defaults: `tex_size = 888x392` (the KOMBI stretches it over
-  the 1088x480 map area, about two thirds of the bytes a frame) and
-  `always_packed = 1` (4x4 colour blocks, about a third of the bytes an update).
+## Why
 
-Not tested on a car yet. Install: remove Robert's *Maps on cluster* (app and
-tool) first, keep his *Cluster renderer*, then install *Maps on cluster (fast)*.
+The head unit sends the map to the cluster (KOMBI) over a link that carries
+about 5,500 KB/s before the cluster starts to flicker (Robert's own
+measurements, `cluster-render.conf`). One exact 1088x480 map frame is about
+783 KB, so while the map pans in a turn and every part of it changes, it
+gets only about 7 frames a second. That's the stutter.
+
+## What changed
+
+Two defaults in `native/waze-on-cluster/waze-on-cluster.conf` (and `src/keys.cpp`):
+
+| Setting | Robert's | Here | Effect |
+|---|---|---|---|
+| `tex_size` | `1088x480` | `888x392` | The head unit's GPU shrinks the phone's picture to 888x392 and the cluster stretches it back over the 1088x480 map area: about two thirds of the bytes a frame. |
+| `always_packed` | `0` | `1` | Every update goes as 4x4 colour blocks (Robert's packed format): about a third of the bytes. |
+
+Worst case, a panning map, at 5,500 KB/s:
+
+| | Bytes a frame | Frames a second |
+|---|---|---|
+| 1088x480 exact (upstream) | 783 KB | ~7 |
+| 1088x480 packed | ~261 KB | ~21 |
+| 888x392 exact | 522 KB | ~10 |
+| **888x392 packed (this fork)** | **~174 KB** | **30 (the cap)** |
+
+The cost is a slightly softer picture: in a preview from Android Auto's
+cluster stream, the turn card, street names, ETA bar and route arrow stay
+readable, and only the smallest building labels go soft. A still map was
+already at 30 fps and is unchanged.
+
+Also changed, so it can sit beside Robert's repository:
+
+- The app's id is `str8spir_maps_cluster` and its titles say "(fast)".
+- The catalog publishes only the app and `waze-on-cluster`. `cluster-render`
+  (the shared cluster renderer every cluster app uses) is built against here
+  but always installed from Robert's source.
+- Release-history tests fetch Robert's release tags from his repository.
+
+## Status
+
+Tested: the full `waze-on-cluster` test suite and the release tests, and a
+visual preview from Google's Android Auto Desktop Head Unit 2.1 cluster
+screen. **Not yet tested on a car.** The frame rates above are calculated,
+not measured.
+
+## Install
+
+1. In the MGU Store, uninstall Robert's **Maps on cluster** app and its
+   **Maps on cluster** tool (`waze-on-cluster`). Keep his **Cluster renderer**.
+2. Add the source `str8spir/fast-maps-cluster` (Releases). It's private, so sign
+   in to GitHub in the Store and install the mgu-store GitHub App on this repo.
+3. Install **Maps on cluster (fast)** and restart the head unit when asked.
+
+To go back: uninstall the (fast) app and tool, then install Robert's again.
+The same two settings can also be tried on Robert's version by hand, over
+SSH (`always_packed = 1` in `/var/opt/waze-on-cluster/features.conf`).
+
+## Credits
+
+- **Robert Nisipeanu** ([robertnisipeanu](https://github.com/robertnisipeanu)):
+  Maps on cluster, waze-on-cluster, cluster-render, the packed-block format
+  and the upload budget this fork tunes, and the
+  [mgu Store](https://github.com/robertnisipeanu/mgu-store). All of the hard
+  work is his.
+- **adivro-hub** ([adivro-hub/maps-cluster](https://github.com/adivro-hub/maps-cluster)):
+  the pattern for a renamed copy that keeps Robert's cluster-render.
+- **cauliflowermossgrape** ([idrive7-8-ssh-root](https://github.com/cauliflowermossgrape/idrive7-8-ssh-root)):
+  root access, without which none of this runs.
+- Google's Android Auto Desktop Head Unit, used for the preview bench.
+- Changes by Sorin ([str8spir](https://github.com/str8spir)), written with
+  Claude Code (Claude Opus 5.5).
+
+---
 
 # idrive-apps
 
