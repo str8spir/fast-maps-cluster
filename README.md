@@ -12,6 +12,12 @@ Maps on cluster 0.7.2). Nearly all of the code is Robert's.
 Maps on cluster (fast) with Google Maps over Android Auto on a BMW X5 xDrive45e (G05), 2026-12-16, with
 [Cluster+ (tuned)](https://github.com/str8spir/cluster-plus-tuned) gauges around the map:
 
+**This look is a combination of three apps**, all from str8spir's Store sources:
+
+1. **[Maps on cluster (fast)](https://github.com/str8spir/fast-maps-cluster)**: the CarPlay / Android Auto map on the cluster, tuned to move more smoothly (a fork of robertnisipeanu's Maps on cluster).
+2. **[Cluster+ (tuned)](https://github.com/str8spir/cluster-plus-tuned)**: the hybrid gauges along the map's cutout (power, brake force, oil, xDrive rear / front, ...), with BMW's own widgets left alone (a fork of chyiz's Cluster+).
+3. **[HUD ramp (hybrid)](https://github.com/str8spir/cluster-plus-tuned/tree/main/apps/hud_ramp)**: the ramp gauge and the next turn on the head-up display (same repo as Cluster+, its own app).
+
 ![The map on the cluster of an X5 45e](docs/fast/photos/car-full-2026-12-16.jpg)
 
 ![Closer: the map, Google Maps' turn card and the arrival bar](docs/fast/photos/car-mid-2026-12-16.jpg)
