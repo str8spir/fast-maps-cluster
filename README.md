@@ -7,6 +7,15 @@ copy of Robert Nisipeanu's
 (GPL-3.0-or-later), taken at upstream commit `4709af7` (waze-on-cluster 0.16.7,
 Maps on cluster 0.7.2). Nearly all of the code is Robert's.
 
+## In the car
+
+Maps on cluster (fast) with Google Maps over Android Auto on a BMW X5 xDrive45e (G05), 2026-12-16, with
+[Cluster+ (tuned)](https://github.com/str8spir/cluster-plus-tuned) gauges around the map:
+
+![The map on the cluster of an X5 45e](docs/fast/photos/car-full-2026-12-16.jpg)
+
+![Closer: the map, Google Maps' turn card and the arrival bar](docs/fast/photos/car-mid-2026-12-16.jpg)
+
 ## Why
 
 The head unit sends the map to the cluster (KOMBI) over a link that carries
