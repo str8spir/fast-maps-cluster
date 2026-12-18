@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+Synced with Robert Nisipeanu's waze-on-cluster 0.17.0 (upstream commit
+457e7a9), keeping the fast map's zoom, pan and resolution. From his 0.16.9
+to 0.17.0: Save logs' wifi-power.txt also holds the car's P2P start errors
+and Wi-Fi chip failures; when the CarPlay map on the cluster loses its
+picture, the head unit asks the phone for a new one; the app's CarPlay
+**Cluster map colours** and **Same Apple Maps view on both screens** reach
+CarPlay. Android Auto's map is unchanged. Not yet tested on a car.
+
 ## 0.16.9
 
 Synced with Robert Nisipeanu's waze-on-cluster 0.16.8 (upstream commit

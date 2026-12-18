@@ -224,18 +224,23 @@ within one budget (`src/governor.h`, `kit/upload_pacer.h`):
 
 - The cap starts at the ceiling: `upload_kb_per_s` (5500 KB/s), or the
   remembered ceiling below it. When the link shows congestion (a shown
-  scene removed, heartbeat replies stalling, refused or slow flushes) it
+  scene removed, heartbeat replies stalling or slow, the display not
+  taking data, refused or slow flushes) it
   steps down by 500 KB/s, to 2000 KB/s at the least, and recovers slowly, up
   to the ceiling. A shown scene the KOMBI removes while the cap is above
   4000 KB/s lowers the ceiling for the rest of the drive. Clients get a
   `budget` event when the cap changes.
 - **Link loss.** The display service gone with a target shown, within 5 s
   of heartbeat replies going silent while writes went, and not back within
-  2 min of the head unit awake, counts as a removal at the cap. On the car
+  2 min of the head unit awake, counts as a removal at the cap (the cap
+  before a step down with no removal in the 30 s before the loss: the
+  link slowing as the KOMBI stops is the same loss). On the car
   the KOMBI then stopped answering the head unit until the next drive. A
   switch-off (heartbeats silent with nothing being written, or the head
   unit asleep) and a KOMBI that restarts (back within 2 min) are not
-  counted.
+  counted. A loss still waiting when the service stops (the head unit
+  restarted by hand) is kept in `upload-ceiling.lost` beside the remembered
+  ceiling and counted at the next start within 10 min.
 - **Remembered ceiling.** A removal also lowers the ceiling for later
   drives to one step below the level it came at, kept in
   `/var/opt/cluster-render/state/upload-ceiling`. After 3 clean drives at
@@ -250,9 +255,23 @@ within one budget (`src/governor.h`, `kit/upload_pacer.h`):
   cluster). On a removal, and when the display service goes away while a
   target is shown, the 30 s before it second by second: KB written, budget
   holds, offer-to-flush time and the deepest TCP send queue on the head
-  unit with its peer; once a minute, a summary of the same. In the car
-  logs none of these rose reliably before a removal, so none steers the
-  cap.
+  unit with its peer; once a minute, a summary of the same. With them, on
+  iDrive 7:
+  - The TCP connection the writes go over (the one whose send queue held
+    the most in a second of writes), read from `/proc/net/tcp` every
+    100 ms while writes go (`src/link_probe.h`): how low its queue came,
+    how long it went without draining to 16 KB, its retransmission
+    timeouts in a row, time with a window probe pending, and its
+    congestion window.
+  - The head unit's TCP segments retransmitted (`/proc/net/snmp`).
+  - The slowest reply to a DCSM heartbeat.
+
+  A second with a sign a healthy link does not show is evidence that the
+  link to the display falls behind (3 points, as a heartbeat silence; two
+  within 30 s step the cap down): a heartbeat reply of 500 ms to 1.5 s
+  (14-40 ms on a test unit at full upload; slower ones are left to the
+  heartbeat silence), a retransmission timeout on that
+  connection, or window probes pending 500 ms or more in the second.
 - Within the cap the top layers write first. A video frame whose exact
   write the budget cannot cover (on the HUD: while the cluster's writes
   wait, below) goes as packed 4x4 blocks (with `pan_blocks`), the exact
@@ -310,6 +329,44 @@ why it is what it is, and the remembered ceiling.
 every layer has written since the start (`upload: bytes=… frames=…
 holds=…`), rewritten each second something is written, for the upload's
 rate a second.
+
+### Stage timing
+
+`/run/cluster-render/stages.txt` shows where the video layers' uploads
+spend their time, in windows of 10 s. It holds the last 30 windows that had
+any upload or flush, oldest first, a blank line between them, and is
+rewritten as each window closes. It lives in RAM and "Save logs" collects
+it with the other files of `/run/cluster-render`. A window:
+
+```
+window: unix=1797606266 ms=10000 frames=287 writes=290 bytes=31457280 loop_cpu_ms=1734
+take: n=287 wall_mean=812 wall_p95=1203 wall_max=2101 cpu_mean=800 cpu_p95=1190 cpu_max=2080
+tiles: n=290 ...
+pack: n=12 ... pool_mean=4100 pool_p95=5200 pool_max=6020
+```
+
+- `window:` the time of day it closed (`unix`, seconds), its length in ms,
+  the new frames and the writes (frames, settled tiles, the exact atlas
+  coming back) that flushes carried, their bytes, and the CPU time of the
+  service's loop thread over the window.
+- One line a step that ran in the window: `n` samples, then the mean, 95th
+  percentile and largest of their wall time (`wall_…`) and of the CPU time
+  of the loop thread they ran on (`cpu_…`), all in µs. The 95th percentile
+  is taken from the window's first 4096 samples of a step; the count, mean
+  and largest from all of them.
+
+| Step | What it times |
+|---|---|
+| `take` | copying a frame into the layer, rounding its levels on the way (one pass): out of its shared slot when the layer stages it, or out of the client's message or slot when it arrives |
+| `tiles` | comparing the frame with what the buffer holds, 64x64 tile by tile, and planning the write (whole, rects, quiet tiles); also the packed picture's comparison and held tiles' check |
+| `trim` | narrowing a map's planned rects to the bytes that differ (`map_updates`) |
+| `pack` | packing 4x4 blocks: the picture's blocks on the loop thread and two helpers, or with `always_packed` finding the blocks that changed and packing those; `pool_…` is the CPU time of every packing thread together |
+| `map` | the map's block dictionary and its diff with the bank written before (`map_updates`) |
+| `write` | handing the rects to the renderer (`setData`), each rect's rows gathered first |
+| `stage` | a layer's update once its frame clock and the budget let it go, the steps above included (`take` only for a frame from a shared slot); updates that find nothing to write count too |
+| `flush` | every target's flush to the display, all its layers' writes together |
+
+Timing costs a few clock reads a step and is always on.
 
 ### Layers
 

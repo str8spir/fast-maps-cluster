@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+Synced with Robert Nisipeanu's Maps on cluster 0.8.0 (upstream commit
+457e7a9): Android Auto's **Zoom** is a slider (left shows more map, right
+bigger text), **Turn card** is a drop-down of **Off**, **Below the arrow**
+and **At the top**, and CarPlay gets **Cluster map colours** and **Same
+Apple Maps view on both screens**. The fast map's **Cluster map view**
+(zoom, pan, resolution) stays. Needs the waze-on-cluster released with it.
+Not yet tested on a car.
+
 ## 0.7.3
 
 A **Cluster map view** section: **Zoom** (100-400 %), **Pan left / right**

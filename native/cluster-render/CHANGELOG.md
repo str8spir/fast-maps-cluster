@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+## 0.9.12
+
+`/run/cluster-render/stages.txt`, collected with the saved logs, shows in
+10-second windows how long each step of the map's upload takes, in wall and
+CPU time, and the frames and bytes each window carried.
+
+## 0.9.11
+
+The map's upload slows down when the cluster answers late or stops taking
+data for a moment, and speeds up again once it keeps up.
+
+## 0.9.10
+
+The log records, second by second, how the connection to the cluster keeps up
+with the map's upload and how fast the cluster answers.
+
+## 0.9.9
+
+A cluster that stops answering also lowers the upload for later drives when
+the head unit is restarted before it comes back.
+
 ## 0.9.8
 
 When the cluster stops answering mid-drive while the map uploads, later
