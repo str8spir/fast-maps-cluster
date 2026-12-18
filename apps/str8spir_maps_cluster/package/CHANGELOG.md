@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.7.4
+
 Synced with Robert Nisipeanu's Maps on cluster 0.8.0 (upstream commit
 457e7a9): Android Auto's **Zoom** is a slider (left shows more map, right
 bigger text), **Turn card** is a drop-down of **Off**, **Below the arrow**

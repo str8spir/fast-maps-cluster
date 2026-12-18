@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.16.10
+
 Synced with Robert Nisipeanu's waze-on-cluster 0.17.0 (upstream commit
 457e7a9), keeping the fast map's zoom, pan and resolution. From his 0.16.9
 to 0.17.0: Save logs' wifi-power.txt also holds the car's P2P start errors
