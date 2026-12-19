@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+Fixes 0.16.10: the Android Auto and CarPlay patches failed ("Failed, press
+Patch to try again") because the tool left out cinemo_view_locate.js, a file
+the patchers load. It ships now, and a release refuses a tool whose scripts
+need a file it does not ship (Robert Nisipeanu's fix in his 0.17.1, upstream
+commit 0f0ab93).
+
 ## 0.16.10
 
 Synced with Robert Nisipeanu's waze-on-cluster 0.17.0 (upstream commit
