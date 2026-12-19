@@ -1,4 +1,4 @@
-## Maps on cluster (fast) 0.7.3: live zoom, pan and resolution
+# Maps on cluster (fast) 0.7.3: live zoom, pan and resolution
 
 Install together with the map service **waze-on-cluster 0.16.8** (the Store does this for you).
 
@@ -34,3 +34,6 @@ Full waze-on-cluster test suite, app page/control tests, release tests and GitHu
 
 ### Credits
 Built on Robert Nisipeanu's [Maps on cluster](https://github.com/robertnisipeanu/idrive-apps) (GPL-3.0-or-later); the zoom uses his cluster-render's layer scaling. Changes by [str8spir](https://github.com/str8spir), written with Claude Code (Claude Opus 5.5).
+
+---
+**Install / update:** MGU Store, source `str8spir/fast-maps-cluster`, channel **Releases**. All our apps: [fast-maps-cluster](https://github.com/str8spir/fast-maps-cluster) · [cluster-plus-tuned](https://github.com/str8spir/cluster-plus-tuned) · [start-stop-off](https://github.com/str8spir/start-stop-off)
