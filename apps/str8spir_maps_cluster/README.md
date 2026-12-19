@@ -56,6 +56,23 @@ No. Leave them alone unless something is wrong.
 
 ![CarPlay's section: Status: Patched](docs/main-carplay.png)
 
+## The drawn page
+
+The tile opens a drawn page (the kit M Vitals and Redline run, with the
+Store's renderer): tabs **Map**, **Turns**, **Phone** and **HUD**, every
+setting a press of a button, a choice or a switch, by touch or the iDrive
+controller. **Full menu** on the bar opens the list page described under
+Settings, **Logs** the Logs page, **Reset view** puts zoom and pan back.
+Without the Store's renderer (mgu-render) the tile opens the list page. The
+drawn page's words are English.
+
+| | |
+|---|---|
+| Map | ![](docs/drawn-map.png) |
+| Turns | ![](docs/drawn-turns.png) |
+| Phone | ![](docs/drawn-phone.png) |
+| HUD | ![](docs/drawn-hud.png) |
+
 ## Settings
 
 The app is in the head unit's display language.
@@ -234,6 +251,7 @@ the same `{n}`, and every HMI language its text file.
 node tools/test_control.js           # the socket client against fake sockets
 node tools/test_page.js              # the page against a fake SDK and HMI
 node tools/test_profiles.js          # the driver profiles against fake sockets and SessionManager
+node tools/test_drawn.js             # the drawn page on the kit, against the control
 node tools/test_i18n.js              # every language: its words, placeholders, RHMI text files
 node tools/build.js                  # str8spir_maps_cluster@<version>.src.tgz
 node tools/build.js --sdk <donor>    # also str8spir_maps_cluster@<version>.tgz
@@ -257,6 +275,8 @@ Enter starts or stops a fake CarPlay stream.
 | `src/waze_cluster_control.js` | the render and patch socket clients and the status logic |
 | `src/logs_control.js` | the logs socket client |
 | `src/profile_sync.js` | the driver profile in use and its own map settings |
+| `src/drawn_page.js` | the drawn page (fast-maps-cluster) |
+| `package/javascript/kit/` | the drawn-screen kit: cauliflowermossgrape/idrive7-apps `kit/runtime` (MIT, `kit/LICENSE`, unchanged, only the files the page loads) and `kit/ours` (str8spir/start-stop-off, GPL-3.0) |
 | `src/qr.js`, `src/qrcodegen.js` | the QR code PNG; Project Nayuki's generator (MIT, `LICENSE-qrcodegen.txt`) |
 | `tools/` | build, fakes, tests, icon |
 | `package/` | the package tree (manifest, RHMI UI, config, CHANGELOG) |

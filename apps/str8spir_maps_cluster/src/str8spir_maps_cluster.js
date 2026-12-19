@@ -84,6 +84,7 @@ const i18n = require('./i18n.js');
 const { WazeClusterControl, SHOWN_ON, MAP_COLOURS, TURN_CARD_MODES } = require('./waze_cluster_control.js');
 const { LogsControl, ROWS: LOGS_ROWS } = require('./logs_control.js');
 const { ProfileSync, sessionReader } = require('./profile_sync.js');
+const { DrawnPage } = require('./drawn_page.js');
 
 let qrPngFn = null;
 function getQrPng() {
@@ -132,7 +133,7 @@ const VIEW_PAN_Y_NAME = 'wocMapPanY';
 const VIEW_RESET_NAME = 'wocMapReset';
 const VIEW_RES_NAME = 'wocMapRes';
 const VIEW_RES_HINT_NAME = 'wocMapResHint';
-const VIEW_SLIDERS = { [VIEW_ZOOM_NAME]: 'setZoomStep', [VIEW_PAN_X_NAME]: 'setPanXStep', [VIEW_PAN_Y_NAME]: 'setPanYStep' };
+const VIEW_SLIDERS = { [VIEW_ZOOM_NAME]: 'setViewZoomStep', [VIEW_PAN_X_NAME]: 'setPanXStep', [VIEW_PAN_Y_NAME]: 'setPanYStep' };
 const HUD_POS_NAME = 'wocHudPos';
 const HUD_MOVE_NAMES = { left: 'wocHudLeft', right: 'wocHudRight', up: 'wocHudUp', down: 'wocHudDown' };
 const HUD_CENTRE_NAME = 'wocHudCentre';
@@ -144,6 +145,12 @@ const LOGS_SAVE = 'wocLogsSave';
 const LOGS_STATUS = 'wocLogsStatus';
 const LOGS_QR = 'wocLogsQr';
 const LOGS_URL = 'wocLogsUrl';
+/* fast-maps-cluster: the drawn page (drawn_page.js) over the same control */
+const DRAWN_STATE = 'ST_OnlineApps_WazeClusterDrawn';
+const DRAWN_GFX = 'wocDrawnGfx';
+const DRAWN_LIST = 'wocDrawnList';
+const DRAWN_LOGS = 'wocDrawnLogs';
+const DRAWN_RESET = 'wocDrawnReset';
 const LOGS_ROW_NAMES = Array.from({ length: LOGS_ROWS }, (_, i) => `wocLogsRow${i + 1}`);
 const ROW_CHARS = 90;
 const PRESS_DEDUPE_MS = 400;
@@ -175,19 +182,20 @@ class WazeClusterApp extends OnlineApp {
         this._lastPress = {};
         this._written = {};
         this._visible = false;
-        this._pages = { main: false, logs: false };
+        this._pages = { main: false, logs: false, drawn: false };
+        this._drawn = null;
         this._shownPage = 'main';   /* the page last shown, which shows again when the app does */
         this._hideTimer = null;
         this._qr = { url: undefined, file: null, chain: Promise.resolve() };
         this._sawForeground = false;
         this._shutdownPromise = null;
         this._control = new WazeClusterControl({ log: logger });
-        this._control.on('change', () => this._render());
+        this._control.on('change', () => { this._render(); this._drawnChanged(); });
         this._logs = new LogsControl({ log: logger });
         this._logs.on('change', () => this._renderLogs());
         /* the map settings per driver profile, page shown or not */
         this._profiles = new ProfileSync({ control: this._control, log: logger, readProfile: sessionReader(someipBuilders, logger) });
-        this._profiles.on('change', () => this._render());
+        this._profiles.on('change', () => { this._render(); this._drawnChanged(); });
         this._control.setWriteTarget(() => this._profiles.writeTarget(), (w) => this._profiles.confirmWrite(w),
             () => this._profiles.loading());
         this._control.on('refused', () => this._profiles.load());
@@ -258,7 +266,8 @@ class WazeClusterApp extends OnlineApp {
             HEAD_GENERAL_NAME, HEAD_HUD_NAME, SHOW_ON_NAME, PROFILE_NAME, PROFILE_STATUS_NAME, HUD_NAME, HUD_KEEP_NAME, HUD_SIZE_NAME, HUD_POS_NAME,
             VIEW_HEAD_NAME, VIEW_ZOOM_NAME, VIEW_PAN_X_NAME, VIEW_PAN_Y_NAME, VIEW_RESET_NAME, VIEW_RES_NAME, VIEW_RES_HINT_NAME]
             .concat(Object.values(HUD_MOVE_NAMES), [HUD_CENTRE_NAME, CAPTURE_NAME, CAPTURE_STATUS,
-                LOGS_NAME, LOGS_SAVE, LOGS_STATUS, LOGS_QR, LOGS_URL], LOGS_ROW_NAMES);
+                LOGS_NAME, LOGS_SAVE, LOGS_STATUS, LOGS_QR, LOGS_URL], LOGS_ROW_NAMES,
+                rhmi.getByName(DRAWN_STATE) ? [DRAWN_LIST, DRAWN_LOGS, DRAWN_RESET] : []);
         names.forEach((name) => { this._components[name] = rhmi.getByName(name); });
         const missing = names.filter((name) => !this._components[name]);
         if (missing.length) {
@@ -344,6 +353,7 @@ class WazeClusterApp extends OnlineApp {
         this._bind(LOGS_NAME, () => Promise.resolve(rhmi.openState(LOGS_STATE))
             .catch((err) => logger.warn(`openState ${LOGS_STATE} failed: ${err && err.message}`)));
         this._bind(LOGS_SAVE, () => this._logs.save());
+        this._setupDrawn(rhmi);
         // Presses also arrive as the application's raw 'userEvent'; both paths
         // land in _press, which keeps a press delivered twice to one.
         rhmi.on('userEvent', (ev) => {
@@ -372,6 +382,9 @@ class WazeClusterApp extends OnlineApp {
             this._qr.url = undefined;
             this._render();
             this._renderLogs();
+            if (this._drawn) {
+                this._drawn.invalidate();
+            }
         });
         this._state.on('visible', (event) => this._pageVisible('main', isTrue(event && event.visible)));
         this._logsState.on('visible', (event) => this._pageVisible('logs', isTrue(event && event.visible)));
@@ -388,6 +401,36 @@ class WazeClusterApp extends OnlineApp {
             this._render();
             this._renderLogs();
         });
+    }
+
+    /* fast-maps-cluster: the drawn page, when the kit and its state are
+     * there; its bar opens Robert's list page (Full menu) and the Logs page. */
+    _setupDrawn(rhmi) {
+        this._drawnState = rhmi.getByName(DRAWN_STATE);
+        if (!this._drawnState) {
+            return;
+        }
+        this._drawn = DrawnPage.create({ rhmi, state: DRAWN_STATE, image: DRAWN_GFX, title: 'Maps on cluster (fast)',
+            buttons: [[DRAWN_LIST, 'Full menu'], [DRAWN_LOGS, 'Logs'], [DRAWN_RESET, 'Reset view']],
+            control: this._control, profiles: this._profiles, log: logger });
+        const open = (name) => Promise.resolve(rhmi.openState(name))
+            .catch((err) => logger.warn(`openState ${name} failed: ${err && err.message}`));
+        this._bind(DRAWN_LIST, () => open(STATE_NAME));
+        this._bind(DRAWN_LOGS, () => open(LOGS_STATE));
+        this._bind(DRAWN_RESET, () => this._control.resetView());
+        this._drawnState.on('visible', (event) => this._pageVisible('drawn', isTrue(event && event.visible)));
+    }
+
+    /* The page the tile opens: the drawn one while the Store's renderer is
+     * there, else Robert's list page. */
+    _entryPage() {
+        return this._drawn && this._drawn.usable() ? 'drawn' : 'main';
+    }
+
+    _drawnChanged() {
+        if (this._drawn) {
+            this._drawn.changed();
+        }
     }
 
     /* The words follow the HMI's display language: read at start and on
@@ -460,8 +503,10 @@ class WazeClusterApp extends OnlineApp {
             return Promise.reject(new Error('no entry point handed over by the manager'));
         }
         const description = ours.getDescription();
+        const entry = this._entryPage() === 'drawn' ? this._drawnState : this._state;
+        logger.info(`tile opens the ${this._entryPage()} page`);
         return ours.init()
-            .then(() => this.rhmiApplication.mapEntryState(description.uuid, this._state))
+            .then(() => this.rhmiApplication.mapEntryState(description.uuid, entry))
             .then(() => ours.setAvailability('ENABLED'))
             .then(() => logger.info(`entry point ${description.name} ENABLED`));
     }
@@ -473,7 +518,7 @@ class WazeClusterApp extends OnlineApp {
         this._sawForeground = true;
         /* the tile opens the main page, whichever page the app was left on;
          * its stack change may have come first and opened the Logs page's socket */
-        this._shownPage = 'main';
+        this._shownPage = this._entryPage();
         this._pages.logs = false;
         this._logs.close();
         this._setVisible(true);
@@ -506,10 +551,10 @@ class WazeClusterApp extends OnlineApp {
             const wasVisible = this._visible;
             this._sawForeground = true;
             this._setVisible(true);
-            if (this._control.connectedPatch() && !this._profiles.loading() && (page === 'main' || !wasVisible)) {
+            if (this._control.connectedPatch() && !this._profiles.loading() && (page !== 'logs' || !wasVisible)) {
                 this._profiles.load();
             }
-        } else if (!this._pages.main && !this._pages.logs) {
+        } else if (!this._pages.main && !this._pages.logs && !this._pages.drawn) {
             this._hideTimer = setTimeout(() => {
                 this._hideTimer = null;
                 this._setVisible(false);
@@ -519,7 +564,7 @@ class WazeClusterApp extends OnlineApp {
 
     _setVisible(visible) {
         if (!visible) {
-            this._pages = { main: false, logs: false };
+            this._pages = { main: false, logs: false, drawn: false };
             this._logs.close();
         }
         if (this._shutdownPromise || this._visible === visible) {
@@ -706,11 +751,11 @@ class WazeClusterApp extends OnlineApp {
         /* fast-maps-cluster: the cluster map view (English only for now) */
         const known = c.viewKnown();
         this._write(VIEW_HEAD_NAME, 'Cluster map view');
-        this._writeCell(VIEW_ZOOM_NAME, 'TextDescription', c.zoomText(), 'Text', 0);
+        this._writeCell(VIEW_ZOOM_NAME, 'TextDescription', c.viewZoomText(), 'Text', 0);
         this._writeCell(VIEW_PAN_X_NAME, 'TextDescription', c.panXText(), 'Text', 0);
         this._writeCell(VIEW_PAN_Y_NAME, 'TextDescription', c.panYText(), 'Text', 0);
         if (known) {
-            this._writeCell(VIEW_ZOOM_NAME, 'Value', c.zoomStep(), 'SInt', 0);
+            this._writeCell(VIEW_ZOOM_NAME, 'Value', c.viewZoomStep(), 'SInt', 0);
             this._writeCell(VIEW_PAN_X_NAME, 'Value', c.panXStep(), 'SInt', 0);
             this._writeCell(VIEW_PAN_Y_NAME, 'Value', c.panYStep(), 'SInt', 0);
         }
@@ -813,6 +858,9 @@ class WazeClusterApp extends OnlineApp {
         this._control.close();
         this._logs.close();
         this._profiles.stop();
+        if (this._drawn) {
+            this._drawn.stop();
+        }
         if (this._qr.file) {
             try {
                 fs.unlinkSync(this._qr.file);

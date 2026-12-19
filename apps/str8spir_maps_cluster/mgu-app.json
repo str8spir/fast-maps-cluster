@@ -11,7 +11,8 @@
     "src/logs_control.js",
     "src/qr.js",
     "src/qrcodegen.js",
-    "src/profile_sync.js"
+    "src/profile_sync.js",
+    "src/drawn_page.js"
   ],
   "onDemand": [
     "src/qrcodegen.js"

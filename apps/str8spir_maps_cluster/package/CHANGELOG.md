@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+A drawn page, like M Vitals and Redline: the tile opens four tabs, **Map**
+(Show on, Own settings for this driver, zoom and pan with -/+ and arrow
+buttons, Reset, Resolution), **Turns** (Turn card, Show an example, Hide
+BMW's turn box), **Phone** (Android Auto and CarPlay: Patch, Remove patch,
+zoom, turn card, colours, Restart head unit with a second press) and **HUD**
+(size, place, keep over pop-ups). Touch and the iDrive controller press
+everything; nothing is dragged. **Full menu** on the bar opens Robert's list
+page, which stays as it was; without the Store's renderer (mgu-render) the
+tile opens that list page. Fixed: since 0.7.4 the cluster map view's
+**Zoom** slider changed Android Auto's zoom instead. Needs waze-on-cluster
+0.16.11. Not yet tested on a car.
+
 ## 0.7.4
 
 Synced with Robert Nisipeanu's Maps on cluster 0.8.0 (upstream commit
