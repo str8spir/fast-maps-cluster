@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Robert Nisipeanu
 import sys
+# Our icon is drawn from docs/icons/maps_fast.svg (see README). This script draws
+# Robert's original navigation-cursor icon and is kept for upstream syncs.
 from PIL import Image, ImageDraw
 
 # 140x140 tile icon, glyph centred with ~24px transparent padding.

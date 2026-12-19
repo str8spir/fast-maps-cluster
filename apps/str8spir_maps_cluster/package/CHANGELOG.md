@@ -14,6 +14,9 @@ tile opens that list page. Fixed: since 0.7.4 the cluster map view's
 **Zoom** slider changed Android Auto's zoom instead. Needs waze-on-cluster
 0.16.11. Not yet tested on a car.
 
+New app icon: the navigation cursor with speed lines, so the (fast) app is
+easy to tell apart from Robert's.
+
 ## 0.7.4
 
 Synced with Robert Nisipeanu's Maps on cluster 0.8.0 (upstream commit
