@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.16.11
+
 Fixes 0.16.10: the Android Auto and CarPlay patches failed ("Failed, press
 Patch to try again") because the tool left out cinemo_view_locate.js, a file
 the patchers load. It ships now, and a release refuses a tool whose scripts
