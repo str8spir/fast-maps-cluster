@@ -1,4 +1,4 @@
-## Map service (waze-on-cluster, fast) 0.16.8
+# Map service (waze-on-cluster, fast) 0.16.8
 
 The background part of **Maps on cluster (fast) 0.7.3**. You don't install it on its own.
 
@@ -14,3 +14,6 @@ Unit tests (map_state, map_feed incl. a new cluster view test), patchd tests and
 
 ### Credits
 Robert Nisipeanu's [waze-on-cluster](https://github.com/robertnisipeanu/idrive-apps/tree/main/native/waze-on-cluster), modified.
+
+---
+**Install / update:** MGU Store, source `str8spir/fast-maps-cluster`, channel **Releases**. All our apps: [fast-maps-cluster](https://github.com/str8spir/fast-maps-cluster) · [cluster-plus-tuned](https://github.com/str8spir/cluster-plus-tuned) · [start-stop-off](https://github.com/str8spir/start-stop-off)

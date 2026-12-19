@@ -779,9 +779,10 @@ class WazeClusterControl extends EventEmitter {
     panY() {
         return this.view ? this.view.cluster_pan_y : null;
     }
-    /* The slider positions: zoom 100-400 % in VIEW_ZOOM_STEP % steps, pan
+    /* (named view*: Android Auto's Zoom slider has zoomStep/setZoomStep/zoomText)
+     * The slider positions: zoom 100-400 % in VIEW_ZOOM_STEP % steps, pan
      * 0-100 % in VIEW_PAN_STEP % steps. */
-    zoomStep() {
+    viewZoomStep() {
         return this.view ? Math.round((this.view.cluster_zoom_pct - 100) / VIEW_ZOOM_STEP) : null;
     }
     panXStep() {
@@ -790,7 +791,7 @@ class WazeClusterControl extends EventEmitter {
     panYStep() {
         return this.view ? Math.round(this.view.cluster_pan_y / VIEW_PAN_STEP) : null;
     }
-    zoomText() {
+    viewZoomText() {
         return this.view ? `Zoom: ${this.view.cluster_zoom_pct} %` : 'Zoom: —';
     }
     panXText() {
@@ -808,7 +809,7 @@ class WazeClusterControl extends EventEmitter {
     canResetView() {
         return !!this.view && (this.view.cluster_zoom_pct !== 100 || this.view.cluster_pan_x !== 50 || this.view.cluster_pan_y !== 50);
     }
-    setZoomStep(step) {
+    setViewZoomStep(step) {
         if (this.view && Number.isInteger(step) && step >= 0 && step <= VIEW_ZOOM_STEPS) {
             this._sendView(100 + step * VIEW_ZOOM_STEP, this.view.cluster_pan_x, this.view.cluster_pan_y);
         }

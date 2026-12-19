@@ -1,4 +1,4 @@
-## Maps on cluster (fast) 0.7.2: first release
+# Maps on cluster (fast) 0.7.2: first release
 
 A modified copy of Robert Nisipeanu's **Maps on cluster 0.7.2** ([robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps), upstream commit 4709af7), tuned for a smoother moving map on the instrument cluster. Install together with **waze-on-cluster 0.16.7** (the Store does this).
 
@@ -27,3 +27,6 @@ waze-on-cluster test suite, release tests, GitHub CI, and a visual preview on Go
 
 ### Credits
 All of the hard work is Robert Nisipeanu's ([robertnisipeanu](https://github.com/robertnisipeanu)): the app, map service, cluster-render, packed format and upload budget. Pattern for a renamed copy: [adivro-hub/maps-cluster](https://github.com/adivro-hub/maps-cluster). Root access: [cauliflowermossgrape](https://github.com/cauliflowermossgrape/idrive7-8-ssh-root). Changes by [str8spir](https://github.com/str8spir), written with Claude Code (Claude Opus 5.5).
+
+---
+**Install / update:** MGU Store, source `str8spir/fast-maps-cluster`, channel **Releases**. All our apps: [fast-maps-cluster](https://github.com/str8spir/fast-maps-cluster) · [cluster-plus-tuned](https://github.com/str8spir/cluster-plus-tuned) · [start-stop-off](https://github.com/str8spir/start-stop-off)

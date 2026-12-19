@@ -1,25 +1,37 @@
 # fast-maps-cluster
 
-**Maps on cluster (fast)** puts the CarPlay or Android Auto map on the
-instrument cluster of a BMW with iDrive 7, tuned so it moves more smoothly,
-with live zoom, pan and a choice of sharpness. It's a modified copy of
-Robert Nisipeanu's
-[robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps)
-(GPL-3.0-or-later), taken at upstream commit `4709af7` (waze-on-cluster 0.16.7,
-Maps on cluster 0.7.2). Nearly all of the code is Robert's; see
-[Credits](#credits).
+<img src="docs/icons/maps_fast.svg" width="72" align="right">
 
-![The map on the cluster, photo from Robert's repository](docs/hud/cluster-map.jpg)
+**Maps on cluster (fast)** puts the CarPlay or Android Auto map on the instrument cluster of a BMW with iDrive 7,
+tuned so it moves more smoothly, with live zoom, pan and a choice of sharpness. It's a modified copy of
+**Robert Nisipeanu's** Maps on cluster
+([robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps), GPL-3.0-or-later). Nearly all of
+the code is Robert's; see [Credits](#credits).
 
-*Photo: Robert Nisipeanu's Maps on cluster in a 2021 X5 45e (from his repository).*
+![Maps on cluster (fast) with Google Maps over Android Auto in an X5 xDrive45e](docs/images/car-full-2026-12-16.jpg)
 
-- [Why this fork](#why-this-fork)
-- [What's different](#whats-different)
-- [Cluster map view: zoom, pan, resolution](#cluster-map-view-zoom-pan-resolution)
+*Sorin's X5 xDrive45e (G05), Android Auto, 2026-12-16. The gauges around the map are
+[Cluster+ (tuned)](https://github.com/str8spir/cluster-plus-tuned), also ours.*
+
+- [Our apps](#our-apps) · [Why this fork](#why-this-fork) · [What's different](#whats-different)
+- [The head-unit page](#the-head-unit-page) · [Cluster map view: zoom, pan, resolution](#cluster-map-view-zoom-pan-resolution)
 - [Install](#install) · [Update](#update) · [Go back to Robert's](#go-back-to-roberts)
-- [Status and known limits](#status-and-known-limits)
-- [Releases](#releases)
-- [Credits](#credits)
+- [Status and known limits](#status-and-known-limits) · [Releases](#releases) · [Credits](#credits) · [For developers](#for-developers)
+
+## Our apps
+
+![Our apps](docs/images/our-apps.png)
+
+| App | Repository | What it does |
+|---|---|---|
+| **Maps on cluster (fast)** | this one | The phone's map on the cluster, smoother |
+| **Cluster+ (tuned)** | [str8spir/cluster-plus-tuned](https://github.com/str8spir/cluster-plus-tuned) | Hybrid gauges you place around the map, BMW's own widgets left alone (a fork of [chyiz's Cluster+](https://github.com/chyiz/idrive7-cluster-plus)) |
+| **HUD ramp (hybrid)** | [str8spir/cluster-plus-tuned](https://github.com/str8spir/cluster-plus-tuned) | A ramp gauge and the next turn on the head-up display |
+| **Start/Stop Off**, **Ride Height**, **Display Brightness** | [str8spir/start-stop-off](https://github.com/str8spir/start-stop-off) | Auto start/stop off, air suspension levels, brighter screens behind tinted windows |
+
+The photo above is the first three together:
+
+![Closer: the map, Google Maps' turn card and the arrival bar](docs/images/car-mid-2026-12-16.jpg)
 
 ## Why this fork
 
@@ -69,14 +81,29 @@ Also changed, so it can sit beside Robert's source in the Store:
   working with it.
 - Release-history tests fetch Robert's release tags from his repository.
 
+## The head-unit page
+
+The app's tile opens a drawn page, like M Vitals and Redline (on the
+[idrive7-apps kit](https://github.com/cauliflowermossgrape/idrive7-apps)), with four tabs. Touch or the iDrive
+controller presses everything; nothing is dragged. **Full menu** on the bar opens Robert's list page, unchanged.
+Without the Store's renderer (mgu-render) the tile opens that list page instead.
+
+| Turns | Phone |
+|---|---|
+| ![Turns tab](docs/images/drawn-turns.png) | ![Phone tab](docs/images/drawn-phone.png) |
+
+| HUD |
+|---|
+| ![HUD tab](docs/images/drawn-hud.png) |
+
+*Pictures from the kit's emulator on a PC. The drawn page comes with the next release of the app (after 0.7.4).*
+
 ## Cluster map view: zoom, pan, resolution
 
 Since **Maps on cluster (fast) 0.7.3** (map service 0.16.8), the app has a
 **Cluster map view** section:
 
-![Cluster map view settings (illustration)](docs/fast/settings-cluster-map-view.png)
-
-*Illustration of the rows, not a screenshot from the car.*
+![The Map tab of the drawn page: zoom, pan, resolution](docs/images/drawn-map.png)
 
 | Control | Range | Takes effect |
 |---|---|---|
@@ -129,84 +156,39 @@ Robert's own version over SSH: `always_packed = 1` in
 
 ## Status and known limits
 
-- **Tested:** the full `waze-on-cluster` test suite, the app's page and
-  control tests, the release tests, GitHub's CI, and a visual preview on
-  Google's Android Auto Desktop Head Unit 2.1 (cluster screen 1280x720).
-- **Not yet tested on a car.** The frame rates are calculated. Please report
-  what you see.
-- The new Cluster map view rows are in English only for now.
-- Turning the HUD map on uses up to half of the upload budget, so the
-  cluster map gets fewer frames while it is on.
+- **Tested:** the full `waze-on-cluster` test suite, the app's page, drawn-page and control tests, the release
+  tests and GitHub's CI. In the car (X5 xDrive45e, Android Auto): the map runs (photos above);
+  the drawn page is not car-tested yet.
+- Turning the HUD map on uses up to half of the upload budget, so the cluster map gets fewer frames while it is on.
 - Phone apps cap the stream at 30 fps, so no setting goes above that.
 
 ## Releases
 
 Each version is a GitHub release with notes and the installable file:
-[Releases](https://github.com/str8spir/fast-maps-cluster/releases).
+[Releases](https://github.com/str8spir/fast-maps-cluster/releases). Notes follow
+[docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md).
 
 | Version | What's new |
 |---|---|
-| Maps on cluster (fast) 0.7.3 + map service 0.16.8 | Live zoom and pan sliders, Reset, Resolution choice |
+| Map service 0.16.11 | Fix for "Failed, press Patch to try again" on Android Auto after 0.16.10 |
+| Maps on cluster (fast) 0.7.4 + map service 0.16.10 | Synced with Robert's Maps on cluster 0.8.0 (Android Auto zoom slider, turn card) |
+| Map service 0.16.9 | Synced with Robert's waze-on-cluster fixes |
+| Maps on cluster (fast) 0.7.3 + map service 0.16.8 | Live zoom and pan, Reset, Resolution choice |
 | Maps on cluster (fast) 0.7.2 + map service 0.16.7 | First release: 888x392 packed by default, own app id |
 
 ## Credits
 
-- **Robert Nisipeanu** ([robertnisipeanu](https://github.com/robertnisipeanu)):
-  Maps on cluster, waze-on-cluster, cluster-render, the packed-block format,
-  the upload budget this fork tunes, and the
-  [mgu Store](https://github.com/robertnisipeanu/mgu-store). All of the hard
-  work is his. If you like this, thank him first.
-- **adivro-hub** ([adivro-hub/maps-cluster](https://github.com/adivro-hub/maps-cluster)):
-  the pattern for a renamed copy that keeps Robert's cluster-render.
-- **cauliflowermossgrape** ([idrive7-8-ssh-root](https://github.com/cauliflowermossgrape/idrive7-8-ssh-root)):
-  root access, without which none of this runs.
+- **Robert Nisipeanu** ([robertnisipeanu](https://github.com/robertnisipeanu)): Maps on cluster, waze-on-cluster,
+  cluster-render, the packed-block format, the upload budget this fork tunes, and the
+  [mgu Store](https://github.com/robertnisipeanu/mgu-store). All of the hard work is his. If you like this, thank him
+  first. His own README, with his photos and the HUD map: [robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps#readme).
+- **cauliflowermossgrape**: root access ([idrive7-8-ssh-root](https://github.com/cauliflowermossgrape/idrive7-8-ssh-root))
+  and the drawn-page kit ([idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps), MIT).
+- **adivro-hub** ([adivro-hub/maps-cluster](https://github.com/adivro-hub/maps-cluster)): the pattern for a renamed
+  copy that keeps Robert's cluster-render.
 - Google's Android Auto Desktop Head Unit, used for the preview bench.
-- Changes by Sorin ([str8spir](https://github.com/str8spir)), written with
-  Claude Code (Claude Opus 5.5). Licence: GPL-3.0-or-later, as upstream.
-
-The rest of this file is Robert's original README, kept for reference.
-
----
-
-# idrive-apps
-
-Apps for the iDrive 7 head unit of a BMW, installed from the
-[mgu Store](https://github.com/robertnisipeanu/mgu-store).
-
-## Maps on cluster
-
-Shows your phone's navigation map on the instrument cluster: CarPlay (Waze,
-Apple Maps or Google Maps) or Android Auto (Google Maps). It can also show it
-on the head-up display (experimental).
-
-![The map on the cluster](docs/hud/cluster-map.jpg)
-
-**Install:** in the Store, install **Maps on cluster** from the
-`robertnisipeanu/idrive-apps` source (add the source if your Store doesn't
-list it). Restart the head unit when the Store asks, and
-in the car's settings set **Instrument cluster > Central display area** to
-**Map view**. On a
-supported car the map turns on by itself; you don't need to press anything
-in the app.
-
-Settings, what to do if the map doesn't show, and how to send logs:
-[Maps on cluster](apps/str8spir_maps_cluster/README.md).
-
-### On the head-up display
-
-Choose **HUD (experimental)** or **Cluster and HUD (experimental)** in the
-app's **Show on**. You can set the map's size and position on the HUD. At
-night the map's background is black, so only the roads, route and labels
-show. Photos from a 2021 X5 xDrive45e (G05); street names blurred.
-
-![The HUD map while driving](docs/hud/hud-on-the-road.jpg)
-
-*The HUD map while driving. (The panel at the bottom right, battery power
-and temperatures, is a separate app.)*
-
-| Waze's grey-blue night background on the HUD | The background made black, which the HUD shows as nothing |
-|---|---|
-| ![Before](docs/hud/hud-before-black-background.jpg) | ![After](docs/hud/hud-night.jpg) |
+- Changes by Sorin ([str8spir](https://github.com/str8spir)), written with Claude Code (Claude Opus 5.5). Licence:
+  GPL-3.0-or-later, as upstream.
 
 ## For developers
 
@@ -241,7 +223,7 @@ Each folder's README has the details; [`release/README.md`](release/README.md)
 covers versions, the catalog and publishing. Before opening a pull request,
 read [`CONTRIBUTING.md`](CONTRIBUTING.md): the release sets versions.
 
-### License
+### Licence
 
 GPL-3.0-or-later ([`LICENSE`](LICENSE)), unless a file's SPDX header says
 otherwise. What apps compile in or copy from cluster-render, its `include/`,
