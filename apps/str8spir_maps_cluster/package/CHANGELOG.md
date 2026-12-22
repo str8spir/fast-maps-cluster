@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.7.6
+
 **Turn card size** from 75 % to 150 % in 5 % steps, on the Turns tab of the
 drawn page and in the menu (Robert's 0.11.0); without directions, changing
 it shows an example. Highlighting a setting shows an illustration and a

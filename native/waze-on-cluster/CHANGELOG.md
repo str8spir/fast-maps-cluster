@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.16.12
+
 Brings in Robert's map service up to 0.20.0, for Android Auto on iDrive 7:
 the turn card's size from 75 % to 150 % (Maps on cluster (fast) 0.7.6 has
 the control), arrival times in
