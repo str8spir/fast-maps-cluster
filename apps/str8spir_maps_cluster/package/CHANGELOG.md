@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.7.5
+
 A drawn page, like M Vitals and Redline: the tile opens four tabs, **Map**
 (Show on, Own settings for this driver, zoom and pan with -/+ and arrow
 buttons, Reset, Resolution), **Turns** (Turn card, Show an example, Hide
