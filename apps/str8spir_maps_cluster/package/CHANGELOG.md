@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+**Turn card size** from 75 % to 150 % in 5 % steps, on the Turns tab of the
+drawn page and in the menu (Robert's 0.11.0); without directions, changing
+it shows an example. Highlighting a setting shows an illustration and a
+short explanation beside it, also for the zoom, pan and resolution rows.
+The turn card shows arrival times in iDrive's 12-hour or 24-hour format.
+Needs the waze-on-cluster released with it. Not yet tested on a car.
+
 ## 0.7.5
 
 A drawn page, like M Vitals and Redline: the tile opens four tabs, **Map**

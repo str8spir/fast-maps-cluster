@@ -4,6 +4,12 @@
     "1": {
       "type": "state",
       "name": "ST_OnlineApps_WazeCluster",
+      "properties": {
+        "Preview": {
+          "value": 70,
+          "type": "UInt"
+        }
+      },
       "components": {
         "10": {
           "type": "title",
@@ -22,6 +28,10 @@
               }
             }
           ]
+        },
+        "70": {
+          "type": "preview",
+          "name": "wocPreview"
         },
         "92": {
           "type": "label",
@@ -46,7 +56,7 @@
           ]
         },
         "62": {
-          "type": "dropDownMenu",
+          "type": "valueList",
           "name": "wocShowOn",
           "properties": {
             "Visible": {
@@ -55,6 +65,10 @@
             },
             "Focusable": {
               "value": 3,
+              "type": "UInt"
+            },
+            "Preview": {
+              "value": 70,
               "type": "UInt"
             }
           },
@@ -73,10 +87,18 @@
               "ItemText": {
                 "value": "Cluster",
                 "type": "Text"
+              },
+              "ItemSelectionText": {
+                "value": "Cluster",
+                "type": "Text"
               }
             },
             {
               "ItemText": {
+                "value": "HUD (experimental)",
+                "type": "Text"
+              },
+              "ItemSelectionText": {
                 "value": "HUD (experimental)",
                 "type": "Text"
               }
@@ -85,10 +107,18 @@
               "ItemText": {
                 "value": "Cluster and HUD (experimental)",
                 "type": "Text"
+              },
+              "ItemSelectionText": {
+                "value": "Cluster and HUD (experimental)",
+                "type": "Text"
               }
             },
             {
               "ItemText": {
+                "value": "Off",
+                "type": "Text"
+              },
+              "ItemSelectionText": {
                 "value": "Off",
                 "type": "Text"
               }
@@ -192,7 +222,7 @@
           ]
         },
         "40": {
-          "type": "dropDownMenu",
+          "type": "valueList",
           "name": "wocTurnCard",
           "properties": {
             "Visible": {
@@ -201,6 +231,10 @@
             },
             "Focusable": {
               "value": 3,
+              "type": "UInt"
+            },
+            "Preview": {
+              "value": 70,
               "type": "UInt"
             }
           },
@@ -219,10 +253,18 @@
               "ItemText": {
                 "value": "Off",
                 "type": "Text"
+              },
+              "ItemSelectionText": {
+                "value": "Off",
+                "type": "Text"
               }
             },
             {
               "ItemText": {
+                "value": "Below the arrow",
+                "type": "Text"
+              },
+              "ItemSelectionText": {
                 "value": "Below the arrow",
                 "type": "Text"
               }
@@ -230,6 +272,80 @@
             {
               "ItemText": {
                 "value": "At the top",
+                "type": "Text"
+              },
+              "ItemSelectionText": {
+                "value": "At the top",
+                "type": "Text"
+              }
+            }
+          ]
+        },
+        "74": {
+          "type": "valueList",
+          "name": "wocTurnCardCp",
+          "properties": {
+            "Visible": {
+              "value": 0,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            },
+            "Preview": {
+              "value": 70,
+              "type": "UInt"
+            }
+          },
+          "cells": {
+            "HeaderText": {
+              "value": "Turn card",
+              "type": "Text"
+            },
+            "SelectedItem": {
+              "value": 0,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "ItemText": {
+                "value": "Off",
+                "type": "Text"
+              },
+              "ItemSelectionText": {
+                "value": "Off",
+                "type": "Text"
+              }
+            },
+            {
+              "ItemText": {
+                "value": "Below the arrow",
+                "type": "Text"
+              },
+              "ItemSelectionText": {
+                "value": "Below the arrow",
+                "type": "Text"
+              }
+            },
+            {
+              "ItemText": {
+                "value": "At the top",
+                "type": "Text"
+              },
+              "ItemSelectionText": {
+                "value": "At the top",
+                "type": "Text"
+              }
+            },
+            {
+              "ItemText": {
+                "value": "From map app (CarPlay)",
+                "type": "Text"
+              },
+              "ItemSelectionText": {
+                "value": "From map app (CarPlay)",
                 "type": "Text"
               }
             }
@@ -301,6 +417,255 @@
             }
           ]
         },
+        "120": {
+          "type": "label",
+          "name": "wocHeadView",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 0,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "Cluster map view",
+                "type": "Text"
+              }
+            }
+          ]
+        },
+        "121": {
+          "type": "slider",
+          "name": "wocMapZoom",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "TextDescription": {
+                "value": "Zoom: —",
+                "type": "Text"
+              },
+              "TextDescriptionVisible": {
+                "value": true,
+                "type": "Bool"
+              },
+              "MiddleIndicatorVisible": {
+                "value": false,
+                "type": "Bool"
+              },
+              "MinValue": {
+                "value": 0,
+                "type": "SInt"
+              },
+              "MaxValue": {
+                "value": 12,
+                "type": "SInt"
+              },
+              "NumberOfSteps": {
+                "value": 12,
+                "type": "SInt"
+              }
+            }
+          ]
+        },
+        "122": {
+          "type": "slider",
+          "name": "wocMapPanX",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "TextDescription": {
+                "value": "Pan left / right: —",
+                "type": "Text"
+              },
+              "TextDescriptionVisible": {
+                "value": true,
+                "type": "Bool"
+              },
+              "MiddleIndicatorVisible": {
+                "value": false,
+                "type": "Bool"
+              },
+              "MinValue": {
+                "value": 0,
+                "type": "SInt"
+              },
+              "MaxValue": {
+                "value": 10,
+                "type": "SInt"
+              },
+              "NumberOfSteps": {
+                "value": 10,
+                "type": "SInt"
+              }
+            }
+          ]
+        },
+        "123": {
+          "type": "slider",
+          "name": "wocMapPanY",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "TextDescription": {
+                "value": "Pan up / down: —",
+                "type": "Text"
+              },
+              "TextDescriptionVisible": {
+                "value": true,
+                "type": "Bool"
+              },
+              "MiddleIndicatorVisible": {
+                "value": false,
+                "type": "Bool"
+              },
+              "MinValue": {
+                "value": 0,
+                "type": "SInt"
+              },
+              "MaxValue": {
+                "value": 10,
+                "type": "SInt"
+              },
+              "NumberOfSteps": {
+                "value": 10,
+                "type": "SInt"
+              }
+            }
+          ]
+        },
+        "124": {
+          "type": "button",
+          "name": "wocMapReset",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "Reset zoom and pan",
+                "type": "Text"
+              }
+            }
+          ]
+        },
+        "125": {
+          "type": "dropDownMenu",
+          "name": "wocMapRes",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "cells": {
+            "HeaderText": {
+              "value": "Resolution",
+              "type": "Text"
+            },
+            "SelectedItem": {
+              "value": 2,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "ItemText": {
+                "value": "Sharp 1088x480 (Robert's)",
+                "type": "Text"
+              }
+            },
+            {
+              "ItemText": {
+                "value": "Balanced 988x436",
+                "type": "Text"
+              }
+            },
+            {
+              "ItemText": {
+                "value": "Smooth 888x392",
+                "type": "Text"
+              }
+            }
+          ]
+        },
+        "126": {
+          "type": "label",
+          "name": "wocMapResHint",
+          "properties": {
+            "Visible": {
+              "value": 0,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 0,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "",
+                "type": "Text"
+              }
+            }
+          ]
+        },
+        "71": {
+          "type": "separator",
+          "name": "wocSepHud",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {}
+          ]
+        },
         "93": {
           "type": "label",
           "name": "wocHeadHud",
@@ -317,7 +682,7 @@
           "rows": [
             {
               "Text": {
-                "value": "HUD",
+                "value": "Head-up display",
                 "type": "Text"
               }
             }
@@ -545,6 +910,19 @@
             }
           ]
         },
+        "72": {
+          "type": "separator",
+          "name": "wocSepCarPlay",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {}
+          ]
+        },
         "90": {
           "type": "label",
           "name": "wocHeadCarPlay",
@@ -634,7 +1012,7 @@
           ]
         },
         "95": {
-          "type": "dropDownMenu",
+          "type": "valueList",
           "name": "wocCpColours",
           "properties": {
             "Visible": {
@@ -643,6 +1021,10 @@
             },
             "Focusable": {
               "value": 3,
+              "type": "UInt"
+            },
+            "Preview": {
+              "value": 70,
               "type": "UInt"
             }
           },
@@ -661,16 +1043,28 @@
               "ItemText": {
                 "value": "Auto",
                 "type": "Text"
+              },
+              "ItemSelectionText": {
+                "value": "Auto",
+                "type": "Text"
               }
             },
             {
               "ItemText": {
                 "value": "Light",
                 "type": "Text"
+              },
+              "ItemSelectionText": {
+                "value": "Light",
+                "type": "Text"
               }
             },
             {
               "ItemText": {
+                "value": "Dark",
+                "type": "Text"
+              },
+              "ItemSelectionText": {
                 "value": "Dark",
                 "type": "Text"
               }
@@ -767,6 +1161,41 @@
                 "type": "Text"
               }
             }
+          ]
+        },
+        "98": {
+          "type": "label",
+          "name": "wocLayoutsPending",
+          "properties": {
+            "Visible": {
+              "value": 0,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 0,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "",
+                "type": "Text"
+              }
+            }
+          ]
+        },
+        "73": {
+          "type": "separator",
+          "name": "wocSepAa",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {}
           ]
         },
         "91": {
@@ -969,34 +1398,12 @@
             }
           ]
         },
-        "98": {
-          "type": "label",
-          "name": "wocHeadView",
-          "properties": {
-            "Visible": {
-              "value": 1,
-              "type": "UInt"
-            },
-            "Focusable": {
-              "value": 0,
-              "type": "UInt"
-            }
-          },
-          "rows": [
-            {
-              "Text": {
-                "value": "Cluster map view",
-                "type": "Text"
-              }
-            }
-          ]
-        },
-        "65": {
+        "99": {
           "type": "slider",
-          "name": "wocMapZoom",
+          "name": "wocTurnCardSize",
           "properties": {
             "Visible": {
-              "value": 1,
+              "value": 0,
               "type": "UInt"
             },
             "Focusable": {
@@ -1007,7 +1414,7 @@
           "rows": [
             {
               "TextDescription": {
-                "value": "Zoom: —",
+                "value": "Size: —",
                 "type": "Text"
               },
               "TextDescriptionVisible": {
@@ -1023,184 +1430,16 @@
                 "type": "SInt"
               },
               "MaxValue": {
-                "value": 12,
+                "value": 15,
                 "type": "SInt"
               },
               "NumberOfSteps": {
-                "value": 12,
-                "type": "SInt"
-              }
-            }
-          ]
-        },
-        "66": {
-          "type": "slider",
-          "name": "wocMapPanX",
-          "properties": {
-            "Visible": {
-              "value": 1,
-              "type": "UInt"
-            },
-            "Focusable": {
-              "value": 3,
-              "type": "UInt"
-            }
-          },
-          "rows": [
-            {
-              "TextDescription": {
-                "value": "Pan left / right: —",
-                "type": "Text"
-              },
-              "TextDescriptionVisible": {
-                "value": true,
-                "type": "Bool"
-              },
-              "MiddleIndicatorVisible": {
-                "value": false,
-                "type": "Bool"
-              },
-              "MinValue": {
-                "value": 0,
+                "value": 15,
                 "type": "SInt"
               },
-              "MaxValue": {
-                "value": 10,
+              "Value": {
+                "value": 5,
                 "type": "SInt"
-              },
-              "NumberOfSteps": {
-                "value": 10,
-                "type": "SInt"
-              }
-            }
-          ]
-        },
-        "67": {
-          "type": "slider",
-          "name": "wocMapPanY",
-          "properties": {
-            "Visible": {
-              "value": 1,
-              "type": "UInt"
-            },
-            "Focusable": {
-              "value": 3,
-              "type": "UInt"
-            }
-          },
-          "rows": [
-            {
-              "TextDescription": {
-                "value": "Pan up / down: —",
-                "type": "Text"
-              },
-              "TextDescriptionVisible": {
-                "value": true,
-                "type": "Bool"
-              },
-              "MiddleIndicatorVisible": {
-                "value": false,
-                "type": "Bool"
-              },
-              "MinValue": {
-                "value": 0,
-                "type": "SInt"
-              },
-              "MaxValue": {
-                "value": 10,
-                "type": "SInt"
-              },
-              "NumberOfSteps": {
-                "value": 10,
-                "type": "SInt"
-              }
-            }
-          ]
-        },
-        "68": {
-          "type": "button",
-          "name": "wocMapReset",
-          "properties": {
-            "Visible": {
-              "value": 1,
-              "type": "UInt"
-            },
-            "Focusable": {
-              "value": 3,
-              "type": "UInt"
-            }
-          },
-          "rows": [
-            {
-              "Text": {
-                "value": "Reset zoom and pan",
-                "type": "Text"
-              }
-            }
-          ]
-        },
-        "69": {
-          "type": "dropDownMenu",
-          "name": "wocMapRes",
-          "properties": {
-            "Visible": {
-              "value": 1,
-              "type": "UInt"
-            },
-            "Focusable": {
-              "value": 3,
-              "type": "UInt"
-            }
-          },
-          "cells": {
-            "HeaderText": {
-              "value": "Resolution",
-              "type": "Text"
-            },
-            "SelectedItem": {
-              "value": 2,
-              "type": "UInt"
-            }
-          },
-          "rows": [
-            {
-              "ItemText": {
-                "value": "Sharp 1088x480 (Robert's)",
-                "type": "Text"
-              }
-            },
-            {
-              "ItemText": {
-                "value": "Balanced 988x436",
-                "type": "Text"
-              }
-            },
-            {
-              "ItemText": {
-                "value": "Smooth 888x392",
-                "type": "Text"
-              }
-            }
-          ]
-        },
-        "70": {
-          "type": "label",
-          "name": "wocMapResHint",
-          "properties": {
-            "Visible": {
-              "value": 0,
-              "type": "UInt"
-            },
-            "Focusable": {
-              "value": 0,
-              "type": "UInt"
-            }
-          },
-          "rows": [
-            {
-              "Text": {
-                "value": "",
-                "type": "Text"
               }
             }
           ]
@@ -1213,6 +1452,10 @@
       "properties": {
         "ParentState": {
           "value": 1,
+          "type": "UInt"
+        },
+        "Preview": {
+          "value": 83,
           "type": "UInt"
         }
       },
@@ -1234,6 +1477,10 @@
               }
             }
           ]
+        },
+        "83": {
+          "type": "preview",
+          "name": "wocLogsPreview"
         },
         "37": {
           "type": "button",
@@ -1323,23 +1570,6 @@
             }
           ]
         },
-        "83": {
-          "type": "label",
-          "name": "wocLogsQr",
-          "properties": {
-            "Visible": {
-              "value": 1,
-              "type": "UInt"
-            },
-            "Focusable": {
-              "value": 0,
-              "type": "UInt"
-            }
-          },
-          "rows": [
-            {}
-          ]
-        },
         "84": {
           "type": "label",
           "name": "wocLogsUrl",
@@ -1349,7 +1579,7 @@
               "type": "UInt"
             },
             "Focusable": {
-              "value": 0,
+              "value": 3,
               "type": "UInt"
             }
           },
@@ -1367,7 +1597,7 @@
           "name": "wocLogsRow1",
           "properties": {
             "Visible": {
-              "value": 1,
+              "value": 0,
               "type": "UInt"
             },
             "Focusable": {
@@ -1389,7 +1619,7 @@
           "name": "wocLogsRow2",
           "properties": {
             "Visible": {
-              "value": 1,
+              "value": 0,
               "type": "UInt"
             },
             "Focusable": {
@@ -1411,7 +1641,7 @@
           "name": "wocLogsRow3",
           "properties": {
             "Visible": {
-              "value": 1,
+              "value": 0,
               "type": "UInt"
             },
             "Focusable": {
@@ -1433,7 +1663,7 @@
           "name": "wocLogsRow4",
           "properties": {
             "Visible": {
-              "value": 1,
+              "value": 0,
               "type": "UInt"
             },
             "Focusable": {
@@ -1455,7 +1685,7 @@
           "name": "wocLogsRow5",
           "properties": {
             "Visible": {
-              "value": 1,
+              "value": 0,
               "type": "UInt"
             },
             "Focusable": {
