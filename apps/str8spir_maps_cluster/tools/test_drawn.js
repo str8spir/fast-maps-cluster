@@ -143,6 +143,28 @@ frame(c, 2).press('restart');
 assert.strictEqual(calls[calls.length - 1], 'requestRestart', 'the second press restarts');
 ok('the Turns, Phone and HUD tabs call the control; restart needs a second press');
 
+/* the turn card's size (Robert's 0.19.0): 75-150 % in 5 % steps, greyed at the ends and without a value */
+{
+    const k = new WazeClusterControl({ log: quiet });
+    k.emit = () => true;
+    assert(!frame(k, 1).has('cardsize:plus') && frame(k, 1).texts.indexOf('--') >= 0, 'no size from the render yet: a dash, greyed');
+    const sent = [];
+    k.render.send = (m) => sent.push(m);
+    k.canSetTurnCard = () => true;
+    k.renderStatus = { turn_card: 'top', turn_card_size_pct: 100 };
+    assert(frame(k, 1).texts.indexOf('100 %') >= 0, 'the size shows');
+    frame(k, 1).press('cardsize:plus');
+    assert.deepStrictEqual(sent.filter((m) => m.cmd === 'turn_card_size'), [{ cmd: 'turn_card_size', pct: 105 }], '+ asks the render for 5 % more');
+    k.renderStatus = { turn_card: 'top', turn_card_size_pct: 150 };
+    k._turnCardSizeAsked = null;
+    assert(!frame(k, 1).has('cardsize:plus') && frame(k, 1).has('cardsize:minus'), 'at 150 %: + greyed');
+    k.renderStatus = { turn_card: 'top', turn_card_size_pct: 75 };
+    assert(!frame(k, 1).has('cardsize:minus'), 'at 75 %: - greyed');
+    k.renderStatus = { turn_card: 'off', turn_card_size_pct: 100 };
+    assert(!frame(k, 1).has('cardsize:plus') && !frame(k, 1).has('cardsize:minus'), 'card off: size greyed');
+    ok('the Turns tab: the turn card\'s size, 75-150 %, through the control');
+}
+
 const profiles = { own: false, ownShown: () => false, canChooseOwn: () => true, setOwn(v) { calls.push(`setOwn ${v}`); } };
 frame(c, 0, true, profiles).press('own');
 assert.strictEqual(calls[calls.length - 1], 'setOwn true', 'Own settings for this driver');

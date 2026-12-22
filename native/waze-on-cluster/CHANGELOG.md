@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+Brings in Robert's map service up to 0.20.0, for Android Auto on iDrive 7:
+the turn card's size from 75 % to 150 % (Maps on cluster (fast) 0.7.6 has
+the control), arrival times in
+iDrive's 12-hour or 24-hour format, and the Store's line under Maps on
+cluster (fast) that says why the Android Auto patch is not working, when it
+is the tool's fault. Android Auto stays on the 1280x720 stream the fast map
+is tuned for: Robert's 1920x1080 stream with live map layouts is left off.
+Not yet tested on a car.
+
 ## 0.16.11
 
 Fixes 0.16.10: the Android Auto and CarPlay patches failed ("Failed, press

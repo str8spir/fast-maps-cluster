@@ -158,15 +158,20 @@ function drawMap(cv, t, G, P, m, top) {
 }
 
 function drawTurns(cv, t, G, P, c, top) {
-    const p = G.panel(cv, t, 24, top, W - 48, 200, 'Turn card on the cluster');
+    const p = G.panel(cv, t, 24, top, W - 48, 300, 'Turn card on the cluster');
     const card = c.turnCard(), canCard = c.canSetTurnCard();
     G.segment(cv, t, p.x + 18, p.y + 52, 900, 58, CARDS.map(([v, label]) => ({
         label, on: card === v, busy: !canCard, key: 'card:' + v, run: () => c.setTurnCard(v)
     })));
     G.button(cv, t, p.x + 940, p.y + 52, p.w - 958, 58, 'Show an example', () => c.showTurnCardExample(),
         { key: 'example', busy: !c.canShowTurnCardExample() });
-    P.note(cv, t, p.x + 18, p.y + 150, p.w - 36, fold(c.turnCardHint()), t.warn || t.accent);
-    const q = G.panel(cv, t, 24, top + 214, W - 48, P.BOTTOM - top - 214, 'BMW\'s own turn box');
+    // the card's size (Robert's 0.19.0): 75-150 %, an example shows while no route runs
+    const ss = c.turnCardSizeStep(), canSize = c.canSetTurnCardSize(), sp = c.turnCardSize();
+    stepper(cv, t, G, p.x + 18, p.y + 124, 420, 'Size', sp == null ? '--' : `${sp} %`,
+        { ok: canSize && ss > 0, run: () => c.setTurnCardSizeStep(ss - 1) },
+        { ok: canSize && sp < 150, run: () => c.setTurnCardSizeStep(ss + 1) }, 'cardsize');
+    P.note(cv, t, p.x + 18, p.y + 250, p.w - 36, fold(c.turnCardHint()), t.warn || t.accent);
+    const q = G.panel(cv, t, 24, top + 314, W - 48, P.BOTTOM - top - 314, 'BMW\'s own turn box');
     const hide = c.hideGuidance(), unavailable = c.guidanceUnavailable();
     G.chip(cv, t, q.x + 18, q.y + 52, q.w - 36, 58, 'Hide BMW\'s turn box', !!hide && !unavailable ? true : 0,
         () => c.toggleGuidance(), { key: 'guide', busy: !(hide !== null && !unavailable && c.clusterOn() !== false) });
